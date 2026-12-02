@@ -29,7 +29,7 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
   {picker && <div class="md-picker" data-md="picker"></div>}
 </div>
 <script type="application/json" id={dataId} set:html={JSON.stringify(picker ? allLevels : level)} />
-<style>
+<style is:global>
   .md-game{max-width:520px;margin:0 auto}
   .md-hud{margin-bottom:10px}
   .md-hud-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:1rem}
