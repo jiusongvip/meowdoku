@@ -1,10 +1,11 @@
 ---
-// Reusable Meowdoku game board (v2 — modelled on the original web game).
+// Reusable Meowdoku game board (v3 — modelled on the original web game).
 // Props: level = {level,size,regions,solution,given}
 // If `picker` is true, also expects `allLevels` and renders a level picker.
-// Interaction: single click = toggle ✕ mark, double click = place cat,
-// click a placed cat = remove it. No hearts, no solution checking —
+// Interaction: single-click 3-state cycle — empty → ✕ mark → cat → empty.
+// Right-click toggles only the ✕ mark. No hearts, no solution checking —
 // conflicting cats get a red prohibition overlay. Givens are locked.
+import CatFace from './CatFace.astro';
 const { level, picker = false, allLevels = null } = Astro.props;
 const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
 ---
@@ -15,7 +16,7 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
   </div>
   <div class="md-card">
     <div class="md-toolbar">
-      <span class="md-counter"><span class="md-counter-cat" data-md="countercat"></span><span data-md="counter">0/{level.size}</span></span>
+      <span class="md-counter"><span class="md-counter-cat"><CatFace /></span><span data-md="counter">0/{level.size}</span></span>
       <span class="md-tools">
         <a class="md-iconbtn" href="/levels" title="All levels" aria-label="All levels"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></a>
         <button type="button" class="md-iconbtn" data-md="hint" title="Hint" aria-label="Hint"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="md-badge" data-md="hints">3</span></button>
@@ -33,10 +34,10 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
     <div class="md-modal" role="dialog" aria-modal="true" aria-label="How to play Meowdoku">
       <h3>How to Play</h3>
       <ul class="md-rules">
-        <li><span class="md-rule-ic">🐾</span><span><strong>One cat per row and column.</strong> Every line gets exactly one cat.</span></li>
-        <li><span class="md-rule-ic">🎨</span><span><strong>One cat per colour.</strong> Each coloured region also gets exactly one cat.</span></li>
-        <li><span class="md-rule-ic">🚫</span><span><strong>Cats can't touch.</strong> Not side by side, not corner to corner.</span></li>
-        <li><span class="md-rule-ic">✏️</span><span><strong>Click</strong> a cell to mark ✕, <strong>double-click</strong> to place a cat, click a cat to remove it.</span></li>
+        <li><span class="md-rule-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16M7 3v18M12 3v18M17 3v18"/></svg></span><span><strong>One cat per row and column.</strong> Every line gets exactly one cat.</span></li>
+        <li><span class="md-rule-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 3-6 7-7 3-.8 3-4 6-4 2 0 3 1 3 3 0 5-4 8-9 8H4z"/><circle cx="7.5" cy="7" r="2.5"/></svg></span><span><strong>One cat per colour.</strong> Each coloured region also gets exactly one cat.</span></li>
+        <li><span class="md-rule-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span><span><strong>Cats can't touch.</strong> Not side by side, not corner to corner.</span></li>
+        <li><span class="md-rule-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l13 9-7.5 1.5L8 21z"/></svg></span><span><strong>Click a cell to cycle:</strong> first click marks ✕, second click places a cat, third click clears it. Right-click toggles a ✕ mark directly.</span></li>
       </ul>
       <div class="md-modal-btns">
         <button type="button" class="btn secondary" data-md="rulesskip">Skip</button>
@@ -47,7 +48,7 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
 
   <div class="md-modal-back" data-md="winmodal" hidden>
     <div class="md-modal md-winmodal" role="dialog" aria-modal="true" aria-label="Level complete">
-      <div class="md-win-cat" data-md="wincat"></div>
+      <div class="md-win-cat"><CatFace /></div>
       <h3>Purr-fect!</h3>
       <p data-md="wintext">You solved this level!</p>
       <div class="md-modal-btns">
@@ -93,7 +94,9 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
   .md-modal h3{margin:0 0 14px;font-size:1.5rem;font-weight:900;text-align:center}
   .md-rules{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px}
   .md-rules li{display:flex;gap:12px;align-items:flex-start;font-size:.98rem;line-height:1.45}
-  .md-rule-ic{font-size:1.3rem;line-height:1.2}
+  .md-rule-ic{display:inline-flex;width:28px;height:28px;flex:none;color:#b08968}
+  .md-rule-ic svg{width:100%;height:100%}
+  .md-confetti svg{display:block}
   .md-modal-btns{display:flex;gap:10px;justify-content:center}
   .md-winmodal{text-align:center}
   .md-win-cat{width:110px;height:110px;margin:0 auto 6px}
@@ -133,7 +136,7 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
     var n=L.size;
     var givens=new Set((L.given||[]).map(function(p){return p[0]+','+p[1];}));
     var cats=new Set(givens), marks=new Set(), history=[];
-    var hintsLeft=3, seconds=0, timer=null, over=false, pending=null, pendingTimer=null;
+    var hintsLeft=3, seconds=0, timer=null, over=false;
     var board=root.querySelector('[data-md="board"]');
     var status=root.querySelector('[data-md="status"]');
     var counter=root.querySelector('[data-md="counter"]');
@@ -142,8 +145,6 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
     root.querySelector('[data-md="title"]').textContent='Level '+L.level;
     root.querySelector('[data-md="diff"]').textContent=diffName(n)+' — '+n+'×'+n;
     root.querySelector('[data-md="hints"]').textContent=hintsLeft;
-    root.querySelector('[data-md="countercat"]').innerHTML=CAT;
-    root.querySelector('[data-md="wincat"]').innerHTML=CAT;
     var nextBtn=root.querySelector('[data-md="next"]');
     if(L.level<60){nextBtn.href='/level/'+(L.level+1); nextBtn.style.display='';}else{nextBtn.style.display='none';}
     winModal.hidden=true;
@@ -152,7 +153,7 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
     function say(t){status.textContent=t;}
     function startTimer(){stopTimer(); timer=setInterval(function(){seconds++;},1000);}
     function stopTimer(){if(timer){clearInterval(timer); timer=null;}}
-    root._mdCleanup=function(){stopTimer(); if(pendingTimer){clearTimeout(pendingTimer); pendingTimer=null;}};
+    root._mdCleanup=function(){stopTimer();};
 
     function conflicts(){
       var bad=new Set(); var arr=[...cats].map(function(k){return k.split(',').map(Number);});
@@ -177,14 +178,17 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
       }
       counter.textContent=cats.size+'/'+n;
     }
+    var HEART='<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z" fill="FILL"/></svg>';
+    var PAW='<svg viewBox="0 0 24 24" width="100%" height="100%"><g fill="FILL"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="4.9" cy="10.4" rx="1.9" ry="2.5" transform="rotate(-18 4.9 10.4)"/><ellipse cx="8.6" cy="7.4" rx="2" ry="2.7" transform="rotate(-6 8.6 7.4)"/><ellipse cx="15.4" cy="7.4" rx="2" ry="2.7" transform="rotate(6 15.4 7.4)"/><ellipse cx="19.1" cy="10.4" rx="1.9" ry="2.5" transform="rotate(18 19.1 10.4)"/></g></svg>';
     function burst(){
       confetti.innerHTML='';
-      var pieces=['❤️','🐾','💗','🐾','💖'];
+      var fills=['#e86a92','#f28bb4','#b08968','#e23b3b','#f6a8c1'];
       for(var i=0;i<44;i++){
         var s=document.createElement('span');
-        s.textContent=pieces[i%pieces.length];
+        var sz=12+Math.random()*16;
+        s.innerHTML=(i%2?PAW:HEART).split('FILL').join(fills[i%fills.length]);
         s.style.left=(Math.random()*96)+'%';
-        s.style.fontSize=(12+Math.random()*16)+'px';
+        s.style.width=sz+'px'; s.style.height=sz+'px';
         s.style.animationDuration=(1.6+Math.random()*1.8)+'s';
         s.style.animationDelay=(Math.random()*0.7)+'s';
         confetti.appendChild(s);
@@ -205,47 +209,35 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
         saveProgress(p);
       }
     }
-    function toggleMark(r,c){
-      var k=r+','+c;
-      if(marks.has(k)){marks.delete(k); history.push({type:'unmark',k:k}); say('Removed the ✕ from row '+(r+1)+', column '+(c+1)+'.');}
-      else{marks.add(k); history.push({type:'mark',k:k}); say('Marked row '+(r+1)+', column '+(c+1)+' with a ✕.');}
-      render();
-    }
-    function placeCat(r,c){
-      var k=r+','+c;
-      cats.add(k); marks.delete(k); history.push({type:'cat',k:k});
-      say('Placed a cat at row '+(r+1)+', column '+(c+1)+'.');
-      render(); checkWin();
-    }
-    function removeCat(r,c){
-      var k=r+','+c;
-      cats.delete(k); history.push({type:'uncat',k:k});
-      say('Removed a cat from row '+(r+1)+', column '+(c+1)+'.');
-      render();
-    }
+    // Single-click 3-state cycle (the original web game's real behaviour):
+    // empty → ✕ mark → cat → empty. Every click advances one step instantly.
     board.onclick=function(e){
       var cell=e.target.closest('.md-cell'); if(!cell||over)return;
       var r=+cell.dataset.r, c=+cell.dataset.c, k=r+','+c;
+      if(givens.has(k)){ say('That cat was here from the start — it is locked in place.'); return; }
       if(cats.has(k)){
-        if(givens.has(k)){ say('That cat was here from the start — it is locked in place.'); return; }
-        if(pendingTimer){clearTimeout(pendingTimer); pendingTimer=null; pending=null;}
-        removeCat(r,c); return;
+        cats.delete(k); history.push({type:'uncat',k:k});
+        say('Cleared row '+(r+1)+', column '+(c+1)+'.');
+        render(); return;
       }
-      // empty or marked cell: single click marks (after a short wait), double click places a cat
-      if(pending===k&&pendingTimer){
-        clearTimeout(pendingTimer); pendingTimer=null; pending=null;
-        placeCat(r,c); return;
+      if(marks.has(k)){
+        marks.delete(k); cats.add(k); history.push({type:'marktocat',k:k});
+        say('Placed a cat at row '+(r+1)+', column '+(c+1)+'.');
+        render(); checkWin(); return;
       }
-      pending=k;
-      pendingTimer=setTimeout(function(){ pendingTimer=null; pending=null; toggleMark(r,c); },250);
+      marks.add(k); history.push({type:'mark',k:k});
+      say('Marked row '+(r+1)+', column '+(c+1)+' with X.');
+      render();
     };
+    // Right-click shortcut: toggles only the ✕ mark (empty ↔ mark), never a cat.
     board.oncontextmenu=function(e){
       e.preventDefault(); if(over)return;
       var cell=e.target.closest('.md-cell'); if(!cell)return;
       var r=+cell.dataset.r, c=+cell.dataset.c, k=r+','+c;
-      if(cats.has(k))return;
-      if(pendingTimer){clearTimeout(pendingTimer); pendingTimer=null; pending=null;}
-      toggleMark(r,c);
+      if(cats.has(k)||givens.has(k))return;
+      if(marks.has(k)){ marks.delete(k); history.push({type:'unmark',k:k}); say('Cleared the mark at row '+(r+1)+', column '+(c+1)+'.'); }
+      else{ marks.add(k); history.push({type:'mark',k:k}); say('Marked row '+(r+1)+', column '+(c+1)+' with X.'); }
+      render();
     };
     root.querySelector('[data-md="hint"]').onclick=function(){
       if(over||hintsLeft<=0){ if(hintsLeft<=0)say('No hints left on this level — trust your whiskers!'); return; }
@@ -262,6 +254,7 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
       if(over)return; var h=history.pop(); if(!h){say('Nothing to undo yet.');return;}
       if(h.type==='cat')cats.delete(h.k); else if(h.type==='uncat')cats.add(h.k);
       else if(h.type==='mark')marks.delete(h.k); else if(h.type==='unmark')marks.add(h.k);
+      else if(h.type==='marktocat'){cats.delete(h.k); marks.add(h.k);}
       say('Undid your last move.'); render();
     };
     function restart(){

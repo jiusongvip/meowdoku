@@ -1,5 +1,6 @@
 ---
 import { SITE_URL, SITE_NAME } from '../config.mjs';
+import CatFace from '../components/CatFace.astro';
 const { title, description, path = '/', jsonLd = null } = Astro.props;
 const canonical = SITE_URL + path;
 ---
@@ -12,6 +13,8 @@ const canonical = SITE_URL + path;
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
+<link rel="shortcut icon" href="/favicon.ico" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:title" content={title} />
@@ -31,14 +34,30 @@ const canonical = SITE_URL + path;
   h1,h2,h3{font-weight:800}
   a{color:var(--accent2)}
   .wrap{max-width:860px;margin:0 auto;padding:0 16px}
-  header.site{position:sticky;top:0;background:rgba(245,239,227,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);z-index:50}
+  header.site{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--border);z-index:50}
   header.site .wrap{display:flex;align-items:center;gap:18px;padding-top:10px;padding-bottom:10px}
-  .logo{font-weight:800;font-size:1.25rem;color:var(--ink);text-decoration:none}
+  .logo{display:inline-flex;align-items:center;gap:9px;font-weight:900;font-size:1.25rem;color:var(--ink);text-decoration:none}
+  .logo-cat{display:inline-flex;width:38px;height:38px;flex:none;background:#f9efdb;border:1px solid var(--border);border-radius:10px;padding:3px}
+  .logo-cat svg{width:100%;height:100%}
   nav.main{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}
   nav.main a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
   nav.main a:hover{color:var(--accent)}
-  footer.site{border-top:1px solid var(--border);margin-top:48px;padding:24px 0 40px;color:var(--muted);font-size:.9rem}
-  footer.site nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+  .eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:.75rem;font-weight:900;margin:2.4em 0 .15em}
+  .eyebrow.pink{color:#d96b8f}
+  .eyebrow.teal{color:#2a9d8f}
+  .eyebrow + h2{margin-top:.05em}
+  html,body{overflow-x:clip}
+  .band{width:100vw;margin-left:calc(50% - 50vw)}
+  .band-inner{max-width:860px;margin:0 auto;padding:28px 16px 36px}
+  footer.site{background:#241a15;color:#cbb9a4;margin-top:0;padding:36px 0 42px;font-size:.92rem}
+  footer.site .foot-logo{display:inline-flex;align-items:center;gap:9px;font-weight:900;font-size:1.2rem;color:#f3e7d7;text-decoration:none;margin-bottom:16px}
+  footer.site .foot-logo .logo-cat{background:#f9efdb}
+  footer.site .foot-groups{display:flex;gap:48px;flex-wrap:wrap;margin-bottom:18px}
+  footer.site .foot-groups h4{margin:0 0 8px;font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;color:#d9c7ae}
+  footer.site .foot-groups nav{display:flex;flex-direction:column;gap:6px}
+  footer.site a{color:#e9ded2;text-decoration:none}
+  footer.site a:hover{color:var(--accent)}
+  footer.site p{margin:.35em 0;color:#b8a894}
   h1{font-size:1.9rem;line-height:1.25;margin:.4em 0}
   h2{font-size:1.45rem;margin:1.4em 0 .5em}
   .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
@@ -50,7 +69,7 @@ const canonical = SITE_URL + path;
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a class="logo" href="/">🐱 Meowdoku</a>
+  <a class="logo" href="/"><span class="logo-cat"><CatFace /></span>Meowdoku</a>
   <nav class="main">
     <a href="/play">Play</a>
     <a href="/levels">Levels</a>
@@ -60,10 +79,21 @@ const canonical = SITE_URL + path;
 </div></header>
 <main class="wrap"><slot /></main>
 <footer class="site"><div class="wrap">
-  <nav>
-    <a href="/play">Play</a><a href="/levels">Levels</a><a href="/how-to-play">How to Play</a><a href="/tips">Tips</a>
-    <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
-  </nav>
+  <a class="foot-logo" href="/"><span class="logo-cat"><CatFace /></span>Meowdoku</a>
+  <div class="foot-groups">
+    <div>
+      <h4>Guides</h4>
+      <nav>
+        <a href="/play">Play</a><a href="/levels">All Levels</a><a href="/how-to-play">How to Play</a><a href="/tips">Tips</a>
+      </nav>
+    </div>
+    <div>
+      <h4>Site</h4>
+      <nav>
+        <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+      </nav>
+    </div>
+  </div>
   <p>Meowdoku is a fan-made puzzle game. It is not affiliated with Oakever Games.</p>
   <p>by ouou</p>
 </div></footer>

@@ -7,7 +7,7 @@ const title = 'Meowdoku — Play the Cat Logic Puzzle Online (Queens with Cats)'
 const description = 'Play Meowdoku free in your browser: place one cat per row, column and color region, with no two cats touching. 60 hand-verified logic levels from 5×5 to 8×8.';
 const faqs = [
   ['What is Meowdoku?', 'Meowdoku is a cat-themed logic puzzle in the Queens / 1-Star-Battle family. On an N×N board divided into N colored regions, you place exactly N cats — one per row, one per column and one per region — and no two cats may touch, not even diagonally. Every puzzle has exactly one solution that can be found by pure logic.'],
-  ['How do I play Meowdoku?', 'Click a cell once to mark it with a ✕ while you are thinking, and double-click to place a cat. Click a placed cat to remove it. Cats that break a rule get a red prohibition sign until the clash is fixed. There are no hearts on the web version — take your time and work from the smallest regions first. (The original mobile app does use a 3-heart system.) Place all N cats with no clashes to clear the level.'],
+  ['How do I play Meowdoku?', 'Click a cell to cycle through its states: the first click marks it with a ✕, the second click places a cat, and the third click clears it again. Right-click toggles a ✕ mark directly. Cats that break a rule get a red prohibition sign until the clash is fixed. There are no hearts on the web version — take your time and work from the smallest regions first. (The original mobile app does use a 3-heart system.) Place all N cats with no clashes to clear the level.'],
   ['Is Meowdoku free to play?', 'Yes. All 60 levels on this site are free, with no sign-up and no downloads. Your progress is saved in your browser.'],
   ['What sizes are the puzzles?', 'Levels 1–20 are 5×5 (Easy), 21–40 are 6×6 (Medium), 41–55 are 7×7 (Hard) and 56–60 are 8×8 (Expert).'],
   ['Is this the official Meowdoku site?', 'No. This is a fan-made site and is not affiliated with Oakever Games, the developer of the original Meowdoku mobile game.'],
@@ -19,65 +19,117 @@ const jsonLd = [
 ];
 ---
 <Base title={title} description={description} path="/" jsonLd={jsonLd}>
-  <h1>Meowdoku — the cat logic puzzle</h1>
-  <p>Place one cat in every row, column and color region. No two cats may touch — not even diagonally. Level 1 is ready below; your progress is saved automatically.</p>
-  <Game level={level1} />
-  <p style="text-align:center"><a class="btn secondary" href="/play">Open the full level picker →</a></p>
+  <section class="band hero-band"><div class="band-inner">
+    <h1>Meowdoku — the cat logic puzzle</h1>
+    <p>Place one cat in every row, column and color region. No two cats may touch — not even diagonally. Level 1 is ready below; your progress is saved automatically.</p>
+    <Game level={level1} />
+    <p style="text-align:center"><a class="btn secondary" href="/play">Open the full level picker →</a></p>
+  </div></section>
 
-  <h2>What Is Meowdoku? — Game Overview</h2>
-  <p>Meowdoku takes the classic Queens puzzle (also known as 1-Star-Battle or Star Battle) and gives it a litter of cats. The board is split into colored regions of many shapes. Your job is to find the one arrangement of cats that satisfies every rule at once. There is no timer pressure and no guessing: each puzzle has a single solution, and it can always be reached by careful deduction.</p>
+  <section class="band white-band"><div class="band-inner">
+    <p class="eyebrow pink">Game Overview</p>
+    <h2>What Is Meowdoku?</h2>
+    <p>Meowdoku takes the classic Queens puzzle (also known as 1-Star-Battle or Star Battle) and gives it a litter of cats. The board is split into colored regions of many shapes. Your job is to find the one arrangement of cats that satisfies every rule at once. There is no timer pressure and no guessing: each puzzle has a single solution, and it can always be reached by careful deduction.</p>
+    <div class="grid cols3">
+      <div class="card peach"><h3>One per line</h3><p>Every row and every column must contain exactly one cat.</p></div>
+      <div class="card peach"><h3>One per region</h3><p>Every colored region must contain exactly one cat — no more, no less.</p></div>
+      <div class="card peach"><h3>No touching</h3><p>Cats may not sit next to each other in any direction, including diagonally. A placed cat blocks all 8 cells around it.</p></div>
+    </div>
 
-  <h2>The Rules</h2>
-  <div class="grid cols3">
-    <div class="card"><h3>🐱 One per line</h3><p>Every row and every column must contain exactly one cat.</p></div>
-    <div class="card"><h3>🎨 One per region</h3><p>Every colored region must contain exactly one cat — no more, no less.</p></div>
-    <div class="card"><h3>🚫 No touching</h3><p>Cats may not sit next to each other in any direction, including diagonally. A placed cat blocks all 8 cells around it.</p></div>
-  </div>
+    <p class="eyebrow teal">Getting Started</p>
+    <h2>Controls &amp; Interface</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Click a cell to cycle</strong> — the first click marks it with a ✕, the second click places a cat, and the third click clears it again.</li>
+        <li><strong>Right-click a cell</strong> — toggles a ✕ mark directly, if you prefer marking that way.</li>
+        <li><strong>Red prohibition sign</strong> — if two cats clash (same row, column or region, or touching), both get a red sign until you fix the clash. There are no hearts and no game over on the web — experiment freely.</li>
+        <li><strong>Locked cats</strong> — early levels start with one cat already placed for you; it has a darker ring and cannot be removed.</li>
+        <li><strong>Hint</strong> — points you at one cell worth inspecting (up to 3 per level; it never places the cat for you). <strong>Undo</strong> — take back your last move. <strong>Restart</strong> — clear the board back to its starting cats. The <strong>?</strong> button reopens the rules any time.</li>
+        <li><strong>Counter</strong> — the capsule at the top shows how many of the level's cats you have placed. Your time is tracked quietly and announced when you solve the level — purr-fect!</li>
+      </ul>
+    </div>
 
-  <h2>Controls &amp; Interface</h2>
-  <div class="card">
+    <div class="howto-panel">
+      <p class="eyebrow pink">Rules &amp; Strategy</p>
+      <h2>How to Play</h2>
+      <div class="grid cols2">
+        <div class="stepcard"><h3>1. Survey the regions</h3><p>Small regions leave few options — start there.</p></div>
+        <div class="stepcard"><h3>2. Place a cat</h3><p>Put a cat in a cell you are sure about, then mark ✕ on its whole row, column, region and all 8 neighboring cells.</p></div>
+        <div class="stepcard"><h3>3. Use line locks</h3><p>If a region's remaining cells all sit in one row or column, that line's cat is spoken for — clear the rest of the line.</p></div>
+        <div class="stepcard"><h3>4. Repeat to the finish</h3><p>Keep going until all N cats are placed. When every row, column and region holds exactly one cat and no two touch, you win.</p></div>
+      </div>
+      <p><a href="/how-to-play">Read the full how-to-play guide →</a> · <a href="/tips">Strategy tips →</a></p>
+    </div>
+
+    <p class="eyebrow teal">Why Players Return</p>
+    <h2>Features</h2>
+    <div class="grid cols2">
+      <div class="card"><h3>60 verified levels</h3><p>From gentle 5×5 boards to 8×8 expert puzzles — each one machine-checked to have exactly one solution.</p></div>
+      <div class="card"><h3>No hearts, no pressure</h3><p>Unlike the mobile app's 3-heart system, the web version lets you experiment freely — clashing cats simply get a red prohibition sign, and hints and undo keep every level fair.</p></div>
+      <div class="card"><h3>Saved progress</h3><p>Completed levels and unlocks are stored in your browser, so you can pick up where you left off.</p></div>
+      <div class="card"><h3>Free, no sign-up</h3><p>Plays instantly in any modern browser, on phone or desktop. No downloads, no accounts.</p></div>
+    </div>
+
+    <div class="library-panel">
+      <h2>Meowdoku Walkthrough Library</h2>
+      <p>Browse all 60 Meowdoku levels grouped by difficulty — 20 Easy (5×5), 20 Medium (6×6), 15 Hard (7×7) and 5 Expert (8×8) puzzles — or jump straight to a level:</p>
+      <form id="level-jump">
+        <input type="number" id="level-jump-input" min="1" max="60" placeholder="Enter level number" aria-label="Level number" />
+        <button type="submit" class="btn go-btn">Go to Level</button>
+      </form>
+      <p><a href="/levels">Open the Level Index →</a></p>
+    </div>
+
+    <p class="eyebrow pink">Common Questions</p>
+    <h2>Frequently Asked Questions</h2>
+    {faqs.map(([q, a]) => (<div class="card" style="margin-bottom:10px"><h3>{q}</h3><p>{a}</p></div>))}
+
+    <h2>Additional Details</h2>
     <ul>
-      <li><strong>Click a cell once</strong> — toggle a small ✕ mark on cells you have ruled out. Click again to unmark.</li>
-      <li><strong>Double-click a cell</strong> — place a cat there. <strong>Click a placed cat</strong> to remove it.</li>
-      <li><strong>Right-click a cell</strong> — also toggles a ✕ mark, if you prefer marking that way.</li>
-      <li><strong>Red prohibition sign</strong> — if two cats clash (same row, column or region, or touching), both get a red sign until you fix the clash. There are no hearts and no game over on the web — experiment freely.</li>
-      <li><strong>Locked cats</strong> — early levels start with one cat already placed for you; it has a darker ring and cannot be removed.</li>
-      <li><strong>Hint</strong> — points you at one cell worth inspecting (up to 3 per level; it never places the cat for you). <strong>Undo</strong> — take back your last move. <strong>Restart</strong> — clear the board back to its starting cats. The <strong>?</strong> button reopens the rules any time.</li>
-      <li><strong>Counter</strong> — the capsule at the top shows how many of the level's cats you have placed. Your time is tracked quietly and announced when you solve the level — purr-fect!</li>
+      <li><strong>Genre:</strong> Logic puzzle (Queens / 1-Star-Battle family)</li>
+      <li><strong>Levels:</strong> 60 (5×5, 6×6, 7×7, 8×8)</li>
+      <li><strong>Platform:</strong> Web browser — desktop, tablet and mobile</li>
+      <li><strong>Price:</strong> Free</li>
+      <li><strong>Solutions:</strong> Exactly one per puzzle, guaranteed by solver verification</li>
+      <li><strong>Disclaimer:</strong> Fan-made site; not affiliated with Oakever Games</li>
     </ul>
-  </div>
+  </div></section>
 
-  <h2>How to Play</h2>
-  <ol>
-    <li><strong>Survey the regions.</strong> Small regions leave few options — start there.</li>
-    <li><strong>Place a cat</strong> in a cell you are sure about, then mark ✕ on its whole row, column, region and all 8 neighboring cells.</li>
-    <li><strong>Use line locks:</strong> if a region's remaining cells all sit in one row or column, that line's cat is spoken for — clear the rest of the line.</li>
-    <li><strong>Repeat until all N cats are placed.</strong> When every row, column and region holds exactly one cat and no two touch, you win.</li>
-  </ol>
-  <p><a href="/how-to-play">Read the full how-to-play guide →</a> · <a href="/tips">Strategy tips →</a></p>
+  <section class="band cta-band"><div class="band-inner">
+    <h2>Ready to play?</h2>
+    <p>Pick a level and start placing cats — every puzzle has exactly one solution, and it's waiting for you.</p>
+    <p><a class="btn cta-btn" href="/levels">Browse all 60 levels</a></p>
+  </div></section>
 
-  <h2>Features</h2>
-  <div class="grid cols2">
-    <div class="card"><h3>60 verified levels</h3><p>From gentle 5×5 boards to 8×8 expert puzzles — each one machine-checked to have exactly one solution.</p></div>
-    <div class="card"><h3>No hearts, no pressure</h3><p>Unlike the mobile app's 3-heart system, the web version lets you experiment freely — clashing cats simply get a red prohibition sign, and hints and undo keep every level fair.</p></div>
-    <div class="card"><h3>Saved progress</h3><p>Completed levels and unlocks are stored in your browser, so you can pick up where you left off.</p></div>
-    <div class="card"><h3>Free, no sign-up</h3><p>Plays instantly in any modern browser, on phone or desktop. No downloads, no accounts.</p></div>
-  </div>
-
-  <h2>Level Library</h2>
-  <p>Browse all 60 Meowdoku levels grouped by difficulty — 20 Easy (5×5), 20 Medium (6×6), 15 Hard (7×7) and 5 Expert (8×8) puzzles.</p>
-  <p><a class="btn" href="/levels">Browse all 60 levels →</a></p>
-
-  <h2>Frequently Asked Questions</h2>
-  {faqs.map(([q, a]) => (<div class="card" style="margin-bottom:10px"><h3>{q}</h3><p>{a}</p></div>))}
-
-  <h2>Additional Details</h2>
-  <ul>
-    <li><strong>Genre:</strong> Logic puzzle (Queens / 1-Star-Battle family)</li>
-    <li><strong>Levels:</strong> 60 (5×5, 6×6, 7×7, 8×8)</li>
-    <li><strong>Platform:</strong> Web browser — desktop, tablet and mobile</li>
-    <li><strong>Price:</strong> Free</li>
-    <li><strong>Solutions:</strong> Exactly one per puzzle, guaranteed by solver verification</li>
-    <li><strong>Disclaimer:</strong> Fan-made site; not affiliated with Oakever Games</li>
-  </ul>
+  <script is:inline>
+    (function(){
+      var form=document.getElementById('level-jump');
+      if(!form)return;
+      form.addEventListener('submit',function(e){
+        e.preventDefault();
+        var n=parseInt(document.getElementById('level-jump-input').value,10);
+        if(n>=1&&n<=60)window.location.href='/level/'+n;
+      });
+    })();
+  </script>
+  <style>
+    .hero-band{background:#f7e8da}
+    .hero-band .band-inner{padding-top:18px}
+    .white-band{background:#fff}
+    .card.peach{background:#fdeeda;border-color:#f5ddba}
+    .howto-panel{background:#faf3e7;border-radius:20px;padding:26px 26px 14px;margin-top:40px}
+    .howto-panel .eyebrow{margin-top:0}
+    .stepcard{background:#fff;border:1px solid #f0e2cd;border-radius:14px;padding:16px 18px}
+    .stepcard h3{margin:.1em 0 .35em}
+    .stepcard p{margin:0}
+    .library-panel{background:#fae7ef;border-radius:20px;padding:26px 26px 14px;margin-top:40px}
+    .library-panel h2{margin-top:0}
+    .library-panel form{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+    .library-panel input{font:inherit;font-weight:700;padding:10px 16px;border-radius:999px;border:2px solid #f0c9d8;background:#fff;width:200px;color:var(--ink)}
+    .go-btn{background:#e86a92}
+    .cta-band{background:#3b2d26;color:#e9ded2;text-align:center}
+    .cta-band h2{color:#fff;margin-top:0}
+    .cta-band .band-inner{padding-top:36px;padding-bottom:42px}
+    .cta-btn{background:#f9efdb;color:#3b2d26}
+  </style>
 </Base>
