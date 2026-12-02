@@ -19,12 +19,13 @@ const jsonLd = [
 ];
 ---
 <Base title={title} description={description} path="/" jsonLd={jsonLd}>
-  <section class="band hero-band"><div class="band-inner">
-    <h1>Meowdoku — the cat logic puzzle</h1>
-    <p>Place one cat in every row, column and color region. No two cats may touch — not even diagonally. Level 1 is ready below; your progress is saved automatically.</p>
+  <section class="band hero-band"><div class="band-inner hero-inner">
     <Game level={level1} />
+    <h1>Meowdoku — the cat logic puzzle</h1>
+    <p>Place one cat in every row, column and color region. No two cats may touch — not even diagonally. Level 1 is ready above; your progress is saved automatically.</p>
     <p style="text-align:center"><a class="btn secondary" href="/play">Open the full level picker →</a></p>
   </div></section>
+  <style>.hero-inner{padding-top:12px}.hero-inner h1{margin-top:26px}</style>
 
   <section class="band white-band"><div class="band-inner">
     <p class="eyebrow pink">Game Overview</p>

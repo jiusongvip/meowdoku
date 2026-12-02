@@ -66,10 +66,10 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
 <script type="application/json" id={dataId} set:html={JSON.stringify(levels)} />
 <style is:global>
   .md-game{max-width:740px;margin:0 auto;scroll-margin-top:84px;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-  .md-head{text-align:center;margin:6px 0 14px}
-  .md-title{font-size:2.35rem;font-weight:900;margin:0;line-height:1.15}
+  .md-head{text-align:center;margin:0 0 10px}
+  .md-title{font-size:2rem;font-weight:900;margin:0;line-height:1.15}
   .md-diff{margin:3px 0 0;text-transform:uppercase;letter-spacing:.14em;font-size:.82rem;font-weight:800;color:var(--muted,#6f6a66)}
-  .md-card{position:relative;background:#fff;border-radius:26px;box-shadow:0 12px 34px rgba(90,70,40,.13);padding:22px 22px 16px}
+  .md-card{position:relative;background:#fff;border-radius:26px;box-shadow:0 12px 34px rgba(90,70,40,.13);padding:18px 22px 14px}
   .md-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
   .md-counter{display:inline-flex;align-items:center;gap:8px;background:#fdf6ec;border:2px solid #f3e3cb;border-radius:999px;padding:5px 16px 5px 9px;font-weight:900;font-size:1.18rem;min-height:44px}
   .md-counter [data-md="counter"]{color:#22784a}
@@ -81,7 +81,7 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
   .md-iconbtn:active{transform:scale(.93)}
   .md-iconbtn:disabled{opacity:.42;cursor:default;transform:none;box-shadow:0 3px 8px rgba(90,70,40,.06)}
   .md-badge{position:absolute;top:-6px;right:-6px;background:#d14d79;color:#fff;font-size:.68rem;font-weight:900;min-width:19px;height:19px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
-  .md-board{display:grid;gap:5px;max-width:600px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .md-board{display:grid;gap:5px;width:min(600px,100%,max(260px,calc(100dvh - 320px)));margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
   .md-cell{position:relative;aspect-ratio:1;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -3px 6px rgba(90,70,40,.08),0 1px 2px rgba(90,70,40,.10);display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px;transition:transform .1s ease,filter .15s ease}
   .md-cell:hover{filter:brightness(1.05)}
   .md-cell:active{transform:scale(.94)}
@@ -119,7 +119,7 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
   .md-picker button.done{background:#d8f3dc}
   .md-picker button.locked{opacity:.45;cursor:not-allowed}
   .md-picker button.current{border-color:#d14d79;background:#ffe5ec}
-  @media (max-width:520px){ .md-card{padding:16px 12px 12px} .md-title{font-size:1.9rem} }
+  @media (max-width:520px){ .md-card{padding:14px 12px 12px} .md-title{font-size:1.65rem} .md-head{margin-bottom:8px} }
   @media (prefers-reduced-motion: reduce){
     .md-confetti span{animation:none}
     .md-cell,.md-iconbtn,.md-picker button{transition:none}

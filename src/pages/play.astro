@@ -7,8 +7,8 @@ const description = 'Play Meowdoku online for free. Pick any of the 60 levels â€
 ---
 <Base title={title} description={description} path="/play">
   <h1>Play Meowdoku</h1>
-  <p>Pick a level below. Completed levels are marked green; new levels unlock as you finish earlier ones. You can also open any level directly from the <a href="/levels">level library</a>.</p>
   <Game level={levels[0]} picker={true} allLevels={levels} />
+  <p>Pick a level above. Completed levels are marked green; new levels unlock as you finish earlier ones. You can also open any level directly from the <a href="/levels">level library</a>.</p>
   <script is:inline>
     (function(){
       var root=document.querySelector('[data-md-root]');

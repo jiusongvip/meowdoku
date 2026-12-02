@@ -19,8 +19,8 @@ const description = `Play Meowdoku Level ${level.level}: a ${level.size}×${leve
 ---
 <Base title={title} description={description} path={`/level/${level.level}`}>
   <h1>Meowdoku Level {level.level}</h1>
-  <p>A {level.size}×{level.size} {diff} puzzle. Place {level.size} cats — one per row, column and colored region — with no two cats touching, not even diagonally. Click a cell to cycle — ✕ mark, then a cat, then clear; you have 3 hints and no hearts to lose.</p>
   <Game level={level} syncUrl={true} />
+  <p>A {level.size}×{level.size} {diff} puzzle. Place {level.size} cats — one per row, column and colored region — with no two cats touching, not even diagonally. Click a cell to cycle — ✕ mark, then a cat, then clear; you have 3 hints and no hearts to lose.</p>
   <p style="text-align:center">
     {level.level > 1 && <a class="btn secondary" href={`/level/${level.level - 1}`}>← Level {level.level - 1}</a>}
     {' '}<a class="btn secondary" href="/levels">All levels</a>{' '}
