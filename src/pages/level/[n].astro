@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Game from '../../components/Game.astro';
 import levels from '../../data/levels.json';
+import { SITE_URL } from '../../config.mjs';
 
 export function getStaticPaths() {
   return levels.map((l) => ({ params: { n: String(l.level) }, props: { level: l } }));
@@ -15,9 +16,51 @@ const tipsBySize = {
   8: 'On an 8×8 board, patience wins. Chain deductions region by region, and whenever two regions compete for the same two rows, treat them as a locked pair and clear those rows for every other region.',
 };
 const title = `Meowdoku Level ${level.level} — ${level.size}×${level.size} ${diff} Puzzle | Meowdoku`;
-const description = `Play Meowdoku Level ${level.level}: a ${level.size}×${level.size} ${diff} cat logic puzzle. Place one cat per row, column and region — no two cats touching. One unique solution.`;
+const description = `Play Meowdoku Level ${level.level}: a ${level.size}×${level.size} ${diff} cat logic puzzle. Place one cat per row, column and region — no two cats touching. One unique solution, with solving notes and the full answer.`;
+
+// ---- Per-level facts, computed from this level's own board data ----
+const COLOR_NAMES = ['blue', 'green', 'pink', 'cyan', 'yellow', 'purple', 'peach', 'rose', 'mint', 'lime'];
+const colorOf = (id) => COLOR_NAMES[id % COLOR_NAMES.length];
+const rc = ([r, c]) => `row ${r + 1}, column ${c + 1}`;
+const regionCells = new Map();
+level.regions.forEach((row, r) => row.forEach((id, c) => {
+  if (!regionCells.has(id)) regionCells.set(id, []);
+  regionCells.get(id).push([r, c]);
+}));
+const regionsSorted = [...regionCells.entries()]
+  .map(([id, cells]) => ({ id, cells, size: cells.length }))
+  .sort((a, b) => a.size - b.size || a.id - b.id);
+const smallest = regionsSorted[0];
+const secondSmallest = regionsSorted[1];
+const largest = regionsSorted[regionsSorted.length - 1];
+const sizeList = regionsSorted.map((r) => r.size).join(', ');
+const given = level.given && level.given.length ? level.given[0] : null;
+const givenRegion = given ? level.regions[given[0]][given[1]] : null;
+const solutionLines = level.solution.map(([r, c], i) => `Row ${i + 1}: column ${c + 1} (the ${colorOf(level.regions[r][c])} region)`);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Meowdoku', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Levels', item: `${SITE_URL}/levels` },
+      { '@type': 'ListItem', position: 3, name: `Level ${level.level}`, item: `${SITE_URL}/level/${level.level}` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'VideoGame',
+    name: `Meowdoku Level ${level.level}`,
+    description,
+    genre: 'Logic puzzle',
+    gamePlatform: 'Web browser',
+    applicationCategory: 'Game',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
 ---
-<Base title={title} description={description} path={`/level/${level.level}`}>
+<Base title={title} description={description} path={`/level/${level.level}`} jsonLd={jsonLd}>
   <h1>Meowdoku Level {level.level}</h1>
   <Game level={level} syncUrl={true} />
   <p>A {level.size}×{level.size} {diff} puzzle. Place {level.size} cats — one per row, column and colored region — with no two cats touching, not even diagonally. Click a cell to cycle — ✕ mark, then a cat, then clear; you have 3 hints and no hearts to lose.</p>
@@ -26,9 +69,35 @@ const description = `Play Meowdoku Level ${level.level}: a ${level.size}×${leve
     {' '}<a class="btn secondary" href="/levels">All levels</a>{' '}
     {level.level < 60 && <a class="btn secondary" href={`/level/${level.level + 1}`}>Level {level.level + 1} →</a>}
   </p>
-  <h2>About Level {level.level}</h2>
-  <p>Level {level.level} is a {level.size}×{level.size} {diff} Meowdoku puzzle with {level.size} colored regions. Like every level on this site, it was generated and then checked by a solver to guarantee exactly one solution, reachable by logic alone — you never need to guess.</p>
-  <h2>Solving tip for {level.size}×{level.size} boards</h2>
+
+  <h2>About Meowdoku Level {level.level}</h2>
+  <p>Meowdoku Level {level.level} is a {level.size}×{level.size} {diff} puzzle with {level.size} colored regions and {level.size} cats to place. Like every level on this site, it was generated and then checked by a solver to guarantee exactly one solution, reachable by logic alone — you never need to guess. {given
+    ? <>This level starts with one cat already placed for you at {rc(given)}, in the {colorOf(givenRegion)} region. That starter cat is locked: it cannot be removed, and it already rules out its row, its column and every cell touching it.</>
+    : <>This level starts with an empty board — no starter cat is given, so the first deduction is entirely yours. Work from the smallest region and let the ✕ marks accumulate.</>}</p>
+
+  <h2>Meowdoku Level {level.level} board breakdown</h2>
+  <p>The {level.size} regions of Level {level.level} are uneven, and their sizes drive the whole solve. From smallest to largest, the regions have {sizeList} cells. The smallest is the {colorOf(smallest.id)} region with just {smallest.size} cell{smallest.size === 1 ? '' : 's'} ({smallest.cells.map(rc).join('; ')}), which makes it the natural place to start: with so few candidate cells, its cat is pinned down early. The largest is the {colorOf(largest.id)} region with {largest.size} cells — leave it until the rows and columns around it have been cleared by the smaller regions. The {colorOf(secondSmallest.id)} region ({secondSmallest.size} cells) is usually the second domino to fall once the smallest region and the no-touch rule have done their work.</p>
+
+  <h2>How to solve Meowdoku Level {level.level}</h2>
+  <p>Begin with the {colorOf(smallest.id)} region. {smallest.size <= 2
+    ? <>It has only {smallest.size} candidate cell{smallest.size === 1 ? '' : 's'}, so a quick check against the rows and columns already claimed will tell you exactly where its cat sits.</>
+    : <>List its {smallest.size} candidate cells and test each one against the no-touch rule: a candidate that would sit next to a forced cat in a neighboring region can be crossed out immediately.</>}</p>
+  <p>{given
+    ? <>Use the locked starter cat at {rc(given)} as your anchor. Cross out its entire row and column, plus the eight cells around it — on a {level.size}×{level.size} board that single cat removes a big share of the {colorOf(givenRegion)} region's neighborhood from play and usually forces the next region.</>
+    : <>With no starter cat, your first placed cat does the anchoring: the moment any region's cat is certain, cross out its row, its column and all eight surrounding cells before moving on. Most mistakes on {level.size}×{level.size} boards come from forgetting the diagonal neighbors.</>}</p>
+  <p>From there, alternate between regions and lines. When a region's remaining cells all fall in one row or column, that line is claimed — clear it for every other region. When a row or column has only one cell left that is not crossed out, that cell must hold the row's cat, whichever region it belongs to. Keep cycling between the {colorOf(smallest.id)} and {colorOf(secondSmallest.id)} regions and the lines they touch, and the middle of the board opens up. The endgame on Level {level.level} is a chain of forced cells: by the time {level.size - 2} cats are placed, the last two have only one legal cell each.</p>
+
+  <h2>Meowdoku Level {level.level} solution</h2>
+  <p>Stuck? The verified solution for Meowdoku Level {level.level} is hidden below so it cannot spoil the puzzle by accident. Open it only if you want the answer — every cat position is listed row by row.</p>
+  <details>
+    <summary>Reveal the Level {level.level} solution</summary>
+    <ul>
+      {solutionLines.map((line) => <li>{line}</li>)}
+    </ul>
+    <p>Check the pattern: one cat in every row, one in every column, one in every colored region, and no two cats touching — not even at the corners.</p>
+  </details>
+
+  <h2>Meowdoku Level {level.level} solving tip for {level.size}×{level.size} boards</h2>
   <p>{tipsBySize[level.size]}</p>
-  <p>More help: read <a href="/how-to-play">how to play</a> or the full <a href="/tips">strategy tips</a>.</p>
+  <p>More help: read <a href="/how-to-play">how to play Meowdoku</a> or the full <a href="/tips">Meowdoku strategy tips</a>.</p>
 </Base>

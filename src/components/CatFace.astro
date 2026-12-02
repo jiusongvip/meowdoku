@@ -3,6 +3,6 @@
 // Header, footer, HUD counter and win modal all reuse this component so the
 // whole site shows a single brand mark. The board tiles keep their own
 // simplified game-piece cat drawn by the game script.
-const { class: cls = 'catface' } = Astro.props;
+const { class: cls = 'catface', loading = 'eager' } = Astro.props;
 ---
-<img class={cls} src="/images/logo-face.png" alt="" width="512" height="512" style="display:block;width:100%;height:100%;object-fit:cover" />
+<img class={cls} src="/images/logo-face.png" alt="" width="512" height="512" loading={loading} style="display:block;width:100%;height:100%;object-fit:cover" />
