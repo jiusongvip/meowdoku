@@ -2,7 +2,7 @@
 import { SITE_URL, SITE_NAME } from '../config.mjs';
 import CatFace from '../components/CatFace.astro';
 const { title, description, path = '/', jsonLd = null } = Astro.props;
-const canonical = SITE_URL + path;
+const canonical = SITE_URL + (path === '/' ? '/' : path.replace(/\/?$/, '/'));
 ---
 <!doctype html>
 <html lang="en">
@@ -84,10 +84,10 @@ const canonical = SITE_URL + path;
 <header class="site"><div class="wrap">
   <a class="logo" href="/"><span class="logo-cat"><CatFace /></span>Meowdoku</a>
   <nav class="main">
-    <a href="/play">Play</a>
-    <a href="/levels">Levels</a>
-    <a href="/how-to-play">How to Play</a>
-    <a href="/tips">Tips</a>
+    <a href="/play/">Play</a>
+    <a href="/levels/">Levels</a>
+    <a href="/how-to-play/">How to Play</a>
+    <a href="/tips/">Tips</a>
   </nav>
 </div></header>
 <main class="wrap"><slot /></main>
@@ -97,13 +97,13 @@ const canonical = SITE_URL + path;
     <div>
       <h2>Guides</h2>
       <nav>
-        <a href="/play">Play</a><a href="/levels">All Levels</a><a href="/how-to-play">How to Play</a><a href="/tips">Tips</a>
+        <a href="/play/">Play</a><a href="/levels/">All Levels</a><a href="/how-to-play/">How to Play</a><a href="/tips/">Tips</a>
       </nav>
     </div>
     <div>
       <h2>Site</h2>
       <nav>
-        <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+        <a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a>
       </nav>
     </div>
   </div>

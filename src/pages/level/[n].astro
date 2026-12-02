@@ -45,7 +45,7 @@ const jsonLd = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Meowdoku', item: `${SITE_URL}/` },
       { '@type': 'ListItem', position: 2, name: 'Levels', item: `${SITE_URL}/levels` },
-      { '@type': 'ListItem', position: 3, name: `Level ${level.level}`, item: `${SITE_URL}/level/${level.level}` },
+      { '@type': 'ListItem', position: 3, name: `Level ${level.level}`, item: `${SITE_URL}/level/${level.level}/` },
     ],
   },
   {
@@ -60,14 +60,14 @@ const jsonLd = [
   },
 ];
 ---
-<Base title={title} description={description} path={`/level/${level.level}`} jsonLd={jsonLd}>
+<Base title={title} description={description} path={`/level/${level.level}/`} jsonLd={jsonLd}>
   <h1>Meowdoku Level {level.level}</h1>
   <Game level={level} syncUrl={true} />
   <p>A {level.size}×{level.size} {diff} puzzle. Place {level.size} cats — one per row, column and colored region — with no two cats touching, not even diagonally. Click a cell to cycle — ✕ mark, then a cat, then clear; you have 3 hints and no hearts to lose.</p>
   <p style="text-align:center">
-    {level.level > 1 && <a class="btn secondary" href={`/level/${level.level - 1}`}>← Level {level.level - 1}</a>}
-    {' '}<a class="btn secondary" href="/levels">All levels</a>{' '}
-    {level.level < 60 && <a class="btn secondary" href={`/level/${level.level + 1}`}>Level {level.level + 1} →</a>}
+    {level.level > 1 && <a class="btn secondary" href={`/level/${level.level - 1}/`}>← Level {level.level - 1}</a>}
+    {' '}<a class="btn secondary" href="/levels/">All levels</a>{' '}
+    {level.level < 60 && <a class="btn secondary" href={`/level/${level.level + 1}/`}>Level {level.level + 1} →</a>}
   </p>
 
   <h2>About Meowdoku Level {level.level}</h2>
@@ -99,5 +99,5 @@ const jsonLd = [
 
   <h2>Meowdoku Level {level.level} solving tip for {level.size}×{level.size} boards</h2>
   <p>{tipsBySize[level.size]}</p>
-  <p>More help: read <a href="/how-to-play">how to play Meowdoku</a> or the full <a href="/tips">Meowdoku strategy tips</a>.</p>
+  <p>More help: read <a href="/how-to-play/">how to play Meowdoku</a> or the full <a href="/tips/">Meowdoku strategy tips</a>.</p>
 </Base>

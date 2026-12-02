@@ -8,7 +8,7 @@ const description = 'Play Meowdoku online for free. Pick any of the 60 levels �
 <Base title={title} description={description} path="/play">
   <h1>Play Meowdoku</h1>
   <Game level={levels[0]} picker={true} allLevels={levels} />
-  <p>Pick a level above. Completed levels are marked green; new levels unlock as you finish earlier ones. You can also open any level directly from the <a href="/levels">level library</a>.</p>
+  <p>Pick a level above. Completed levels are marked green; new levels unlock as you finish earlier ones. You can also open any level directly from the <a href="/levels/">level library</a>.</p>
   <script is:inline>
     (function(){
       var root=document.querySelector('[data-md-root]');
@@ -42,5 +42,5 @@ const description = 'Play Meowdoku online for free. Pick any of the 60 levels �
     })();
   </script>
   <h2>How it works</h2>
-  <p>Place exactly one cat in every row, column and colored region. Cats cannot touch, even diagonally. Click a cell to cycle: first click marks ✕, second click places a cat, third click clears it — and right-click toggles a ✕ mark directly. Clashing cats get a red prohibition sign, and there are no hearts to lose. Stuck? Use a hint (3 per level) or read the <a href="/tips">strategy tips</a>.</p>
+  <p>Place exactly one cat in every row, column and colored region. Cats cannot touch, even diagonally. Click a cell to cycle: first click marks ✕, second click places a cat, third click clears it — and right-click toggles a ✕ mark directly. Clashing cats get a red prohibition sign, and there are no hearts to lose. Stuck? Use a hint (3 per level) or read the <a href="/tips/">strategy tips</a>.</p>
 </Base>

@@ -17,7 +17,7 @@ const groups = [
     <h2>{name}</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px">
       {ls.map((l) => (
-        <a class="card" style="text-decoration:none;color:inherit;text-align:center" href={`/level/${l.level}`}>
+        <a class="card" style="text-decoration:none;color:inherit;text-align:center" href={`/level/${l.level}/`}>
           <strong>Level {l.level}</strong><br />{l.size}×{l.size}
         </a>
       ))}
