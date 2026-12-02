@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://meowdoku.example.com/sitemap.xml
+Sitemap: https://meowdokuplay.com/sitemap.xml
