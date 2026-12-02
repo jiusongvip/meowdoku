@@ -1,15 +1,18 @@
 ---
-// Reusable Meowdoku game board (v3 — modelled on the original web game).
-// Props: level = {level,size,regions,solution,given}
-// If `picker` is true, also expects `allLevels` and renders a level picker.
+// Reusable Meowdoku game board (v4 — in-place level switching, bigger board).
+// Props: level = initial level {level,size,regions,solution,given};
+// picker = render the level picker slot; syncUrl = on /level/[n] pages,
+// pushState + document.title follow in-place level changes (no reload).
+// ALL 60 levels are embedded so Next Level / picker / go-to never navigate.
 // Interaction: single-click 3-state cycle — empty → ✕ mark → cat → empty.
 // Right-click toggles only the ✕ mark. No hearts, no solution checking —
 // conflicting cats get a red prohibition overlay. Givens are locked.
 import CatFace from './CatFace.astro';
-const { level, picker = false, allLevels = null } = Astro.props;
+import levels from '../data/levels.json';
+const { level, picker = false, syncUrl = false } = Astro.props;
 const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
 ---
-<div class="md-game" data-md-root>
+<div class="md-game" data-md-root data-initial={level.level} data-syncurl={syncUrl ? '1' : ''}>
   <div class="md-head">
     <h2 class="md-title" data-md="title">Level {level.level}</h2>
     <p class="md-diff" data-md="diff"></p>
@@ -53,60 +56,76 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
       <p data-md="wintext">You solved this level!</p>
       <div class="md-modal-btns">
         <button type="button" class="btn secondary" data-md="again">Play Again</button>
-        <a class="btn" data-md="next" href="#">Next Level</a>
+        <button type="button" class="btn" data-md="next">Next Level</button>
       </div>
     </div>
   </div>
 
   {picker && <div class="md-picker" data-md="picker"></div>}
 </div>
-<script type="application/json" id={dataId} set:html={JSON.stringify(picker ? allLevels : level)} />
+<script type="application/json" id={dataId} set:html={JSON.stringify(levels)} />
 <style is:global>
-  .md-game{max-width:560px;margin:0 auto;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-  .md-head{text-align:center;margin:6px 0 12px}
-  .md-title{font-size:2rem;font-weight:900;margin:0;line-height:1.15}
-  .md-diff{margin:2px 0 0;text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:800;color:var(--muted,#6f6a66)}
-  .md-card{position:relative;background:#fff;border-radius:26px;box-shadow:0 12px 34px rgba(90,70,40,.13);padding:18px 18px 14px}
-  .md-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-  .md-counter{display:inline-flex;align-items:center;gap:7px;background:#fdf6ec;border:2px solid #f3e3cb;border-radius:999px;padding:4px 14px 4px 8px;font-weight:900;font-size:1.05rem}
-  .md-counter [data-md="counter"]{color:#2f9e63}
-  .md-counter-cat{display:inline-flex;width:26px;height:26px}
+  .md-game{max-width:740px;margin:0 auto;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  .md-head{text-align:center;margin:6px 0 14px}
+  .md-title{font-size:2.35rem;font-weight:900;margin:0;line-height:1.15}
+  .md-diff{margin:3px 0 0;text-transform:uppercase;letter-spacing:.14em;font-size:.82rem;font-weight:800;color:var(--muted,#6f6a66)}
+  .md-card{position:relative;background:#fff;border-radius:26px;box-shadow:0 12px 34px rgba(90,70,40,.13);padding:22px 22px 16px}
+  .md-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .md-counter{display:inline-flex;align-items:center;gap:8px;background:#fdf6ec;border:2px solid #f3e3cb;border-radius:999px;padding:5px 16px 5px 9px;font-weight:900;font-size:1.18rem;min-height:44px}
+  .md-counter [data-md="counter"]{color:#22784a}
+  .md-counter-cat{display:inline-flex;width:30px;height:30px}
   .md-counter-cat svg{width:100%;height:100%}
-  .md-tools{display:inline-flex;gap:8px}
-  .md-iconbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid #f0e6d8;box-shadow:0 3px 8px rgba(90,70,40,.10);color:#5b5248;cursor:pointer;text-decoration:none}
-  .md-iconbtn:hover{border-color:#e8cfae;transform:translateY(-1px)}
-  .md-badge{position:absolute;top:-6px;right:-6px;background:#e86a92;color:#fff;font-size:.68rem;font-weight:900;min-width:19px;height:19px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
-  .md-board{display:grid;gap:4px;max-width:430px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-  .md-cell{position:relative;aspect-ratio:1;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -3px 6px rgba(90,70,40,.08),0 1px 2px rgba(90,70,40,.10);display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:40px}
+  .md-tools{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .md-iconbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #f0e6d8;box-shadow:0 3px 8px rgba(90,70,40,.10);color:#5b5248;cursor:pointer;text-decoration:none;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease}
+  .md-iconbtn:hover{border-color:#e0c193;transform:translateY(-1px);box-shadow:0 5px 12px rgba(90,70,40,.14)}
+  .md-iconbtn:active{transform:scale(.93)}
+  .md-iconbtn:disabled{opacity:.42;cursor:default;transform:none;box-shadow:0 3px 8px rgba(90,70,40,.06)}
+  .md-badge{position:absolute;top:-6px;right:-6px;background:#d14d79;color:#fff;font-size:.68rem;font-weight:900;min-width:19px;height:19px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+  .md-board{display:grid;gap:5px;max-width:600px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .md-cell{position:relative;aspect-ratio:1;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -3px 6px rgba(90,70,40,.08),0 1px 2px rgba(90,70,40,.10);display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px;transition:transform .1s ease,filter .15s ease}
+  .md-cell:hover{filter:brightness(1.05)}
+  .md-cell:active{transform:scale(.94)}
+  .md-cell:focus-visible{outline:3px solid #b23a68;outline-offset:2px}
   .md-cell .md-cat{width:92%;height:92%;pointer-events:none}
   .md-cell .md-prohibit{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none}
   .md-cell.locked{box-shadow:inset 0 0 0 3px rgba(90,70,40,.35),0 1px 2px rgba(90,70,40,.10)}
-  .md-cell.mark{color:#9a9186;font-weight:900;font-size:clamp(.85rem,3.5vw,1.15rem)}
+  .md-cell.mark{color:#6e6355;font-weight:900;font-size:clamp(.95rem,4vw,1.35rem)}
   .md-cell.hintpulse{animation:mdpulse 1.2s ease-in-out}
-  @keyframes mdpulse{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}25%,75%{box-shadow:inset 0 0 0 4px #ffb703,0 0 0 4px rgba(255,183,3,.45)}}
-  .md-status{max-width:430px;margin:14px auto 4px;background:#faf3e7;border-radius:12px;padding:9px 14px;text-align:center;color:#6f6455;font-weight:700;font-size:.95rem;min-height:1.5em}
+  @keyframes mdpulse{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}25%,75%{box-shadow:inset 0 0 0 4px #e8930c,0 0 0 4px rgba(232,147,12,.4)}}
+  .md-status{max-width:600px;margin:16px auto 4px;background:#faf3e7;border-radius:12px;padding:10px 14px;text-align:center;color:#5f5342;font-weight:700;font-size:1rem;min-height:1.5em}
   .md-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:26px}
-  .md-confetti span{position:absolute;top:-8%;animation:mdfall linear forwards}
-  @keyframes mdfall{to{transform:translateY(560px) rotate(340deg);opacity:.9}}
-  .md-modal-back{position:fixed;inset:0;background:rgba(60,45,25,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+  .md-confetti span{position:absolute;top:-8%;animation:mdfall linear forwards;will-change:transform,opacity}
+  @keyframes mdfall{0%{transform:translate(0,-10px) rotate(0deg);opacity:1}25%{transform:translate(12px,25%) rotate(95deg)}55%{transform:translate(-10px,55%) rotate(200deg)}100%{transform:translate(4px,680px) rotate(340deg);opacity:.85}}
+  .md-modal-back{position:fixed;inset:0;background:rgba(60,45,25,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;animation:mdfade .2s ease-out}
   .md-modal-back[hidden]{display:none}
-  .md-modal{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(60,45,25,.35);text-align:left}
+  @keyframes mdfade{from{opacity:0}}
+  .md-modal{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(60,45,25,.35);text-align:left;animation:mdpop .28s cubic-bezier(.21,.9,.28,1.08)}
+  @keyframes mdpop{from{opacity:0;transform:translateY(12px) scale(.965)}}
   .md-modal h3{margin:0 0 14px;font-size:1.5rem;font-weight:900;text-align:center}
   .md-rules{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px}
   .md-rules li{display:flex;gap:12px;align-items:flex-start;font-size:.98rem;line-height:1.45}
-  .md-rule-ic{display:inline-flex;width:28px;height:28px;flex:none;color:#b08968}
+  .md-rule-ic{display:inline-flex;width:28px;height:28px;flex:none;color:#96683f}
   .md-rule-ic svg{width:100%;height:100%}
   .md-confetti svg{display:block}
-  .md-modal-btns{display:flex;gap:10px;justify-content:center}
+  .md-modal-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .md-winmodal{text-align:center}
   .md-win-cat{width:110px;height:110px;margin:0 auto 6px}
   .md-win-cat svg{width:100%;height:100%}
-  .md-winmodal p{font-size:1.08rem;font-weight:700;color:#6f6455;margin:0 0 18px}
-  .md-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:16px}
-  .md-picker button{padding:10px 0;border-radius:10px;border:2px solid var(--border,#f0ddd0);background:#fff;font-weight:800;cursor:pointer;font-family:inherit}
+  .md-winmodal p{font-size:1.08rem;font-weight:700;color:#5f5342;margin:0 0 18px}
+  .md-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:18px}
+  .md-picker button{padding:10px 0;min-height:44px;border-radius:10px;border:2px solid var(--border,#f0ddd0);background:#fff;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .12s ease,border-color .12s ease,background .12s ease}
+  .md-picker button:hover{border-color:#e0c193;transform:translateY(-1px)}
+  .md-picker button:active{transform:scale(.95)}
   .md-picker button.done{background:#d8f3dc}
-  .md-picker button.locked{opacity:.4;cursor:not-allowed}
-  .md-picker button.current{border-color:#e86a92;background:#ffe5ec}
+  .md-picker button.locked{opacity:.45;cursor:not-allowed}
+  .md-picker button.current{border-color:#d14d79;background:#ffe5ec}
+  @media (max-width:520px){ .md-card{padding:16px 12px 12px} .md-title{font-size:1.9rem} }
+  @media (prefers-reduced-motion: reduce){
+    .md-confetti span{animation:none}
+    .md-cell,.md-iconbtn,.md-picker button{transition:none}
+    .md-cell.hintpulse{animation:none}
+    .md-modal,.md-modal-back{animation:none}
+  }
 </style>
 <script is:inline>
 (function(){
@@ -126,37 +145,41 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
     +'<path d="M6 60 L24 63 M8 72 L25 69 M94 60 L76 63 M92 72 L75 69" stroke="#cbb493" stroke-width="2.2" stroke-linecap="round"/>'
     +'<ellipse cx="25" cy="70" rx="5" ry="3.4" fill="#ffd3e2" opacity=".8"/><ellipse cx="75" cy="70" rx="5" ry="3.4" fill="#ffd3e2" opacity=".8"/>'
     +'</svg>';
-  var PROHIBIT='<svg class="md-prohibit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="rgba(255,255,255,.18)" stroke="#e23b3b" stroke-width="10"/><line x1="24" y1="76" x2="76" y2="24" stroke="#e23b3b" stroke-width="10" stroke-linecap="round"/></svg>';
+  var PROHIBIT='<svg class="md-prohibit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="rgba(255,255,255,.18)" stroke="#d92f2f" stroke-width="10"/><line x1="24" y1="76" x2="76" y2="24" stroke="#d92f2f" stroke-width="10" stroke-linecap="round"/></svg>';
+  var HEART='<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z" fill="FILL"/></svg>';
+  var PAW='<svg viewBox="0 0 24 24" width="100%" height="100%"><g fill="FILL"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="4.9" cy="10.4" rx="1.9" ry="2.5" transform="rotate(-18 4.9 10.4)"/><ellipse cx="8.6" cy="7.4" rx="2" ry="2.7" transform="rotate(-6 8.6 7.4)"/><ellipse cx="15.4" cy="7.4" rx="2" ry="2.7" transform="rotate(6 15.4 7.4)"/><ellipse cx="19.1" cy="10.4" rx="1.9" ry="2.5" transform="rotate(18 19.1 10.4)"/></g></svg>';
+  var REDUCED=false; try{ REDUCED=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
   function diffName(size){return size<=5?'Easy':size===6?'Medium':size===7?'Hard':'Expert';}
   function loadProgress(){try{return JSON.parse(localStorage.getItem('meowdoku-progress')||'{}');}catch(e){return{};}}
   function saveProgress(p){try{localStorage.setItem('meowdoku-progress',JSON.stringify(p));}catch(e){}}
 
-  window.initMeowdoku=function(root, L){
-    if(root._mdCleanup)root._mdCleanup();
-    var n=L.size;
-    var givens=new Set((L.given||[]).map(function(p){return p[0]+','+p[1];}));
-    var cats=new Set(givens), marks=new Set(), history=[];
-    var hintsLeft=3, seconds=0, timer=null, over=false;
+  function setupRoot(root, allLevels, opts){
     var board=root.querySelector('[data-md="board"]');
+    var card=root.querySelector('.md-card');
     var status=root.querySelector('[data-md="status"]');
     var counter=root.querySelector('[data-md="counter"]');
     var winModal=root.querySelector('[data-md="winmodal"]');
     var confetti=root.querySelector('[data-md="confetti"]');
-    root.querySelector('[data-md="title"]').textContent='Level '+L.level;
-    root.querySelector('[data-md="diff"]').textContent=diffName(n)+' — '+n+'×'+n;
-    root.querySelector('[data-md="hints"]').textContent=hintsLeft;
     var nextBtn=root.querySelector('[data-md="next"]');
-    if(L.level<60){nextBtn.href='/level/'+(L.level+1); nextBtn.style.display='';}else{nextBtn.style.display='none';}
-    winModal.hidden=true;
+    var undoBtn=root.querySelector('[data-md="undo"]');
+    var hintBtn=root.querySelector('[data-md="hint"]');
+    var S=null; // per-level state, rebuilt by loadLevel
 
     function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
     function say(t){status.textContent=t;}
-    function startTimer(){stopTimer(); timer=setInterval(function(){seconds++;},1000);}
-    function stopTimer(){if(timer){clearInterval(timer); timer=null;}}
-    root._mdCleanup=function(){stopTimer();};
-
+    function stopTimer(){ if(S&&S.timer){clearInterval(S.timer); S.timer=null;} }
+    function teardown(){
+      stopTimer();
+      if(S&&S.confettiTimer){clearTimeout(S.confettiTimer); S.confettiTimer=null;}
+      confetti.innerHTML='';
+      winModal.hidden=true;
+    }
+    function scrollToBoard(){
+      if(card&&card.scrollIntoView)card.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'});
+    }
     function conflicts(){
-      var bad=new Set(); var arr=[...cats].map(function(k){return k.split(',').map(Number);});
+      var L=S.L, bad=new Set();
+      var arr=[...S.cats].map(function(k){return k.split(',').map(Number);});
       for(var i=0;i<arr.length;i++)for(var j=i+1;j<arr.length;j++){
         var a=arr[i],b=arr[j];
         if(a[0]===b[0]||a[1]===b[1]||L.regions[a[0]][a[1]]===L.regions[b[0]][b[1]]||(Math.abs(a[0]-b[0])<=1&&Math.abs(a[1]-b[1])<=1)){bad.add(a.join(','));bad.add(b.join(','));}
@@ -164,25 +187,27 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
       return bad;
     }
     function render(){
-      var bad=conflicts();
+      var L=S.L, n=S.n, bad=conflicts();
       board.innerHTML=''; board.style.gridTemplateColumns='repeat('+n+',1fr)';
       for(var r=0;r<n;r++)for(var c=0;c<n;c++){
-        var d=document.createElement('div'); d.className='md-cell'; d.setAttribute('role','gridcell');
+        var d=document.createElement('div'); d.className='md-cell'; d.setAttribute('role','gridcell'); d.tabIndex=0;
+        d.setAttribute('aria-label','Row '+(r+1)+', column '+(c+1));
         d.style.background=PALETTE[L.regions[r][c]%PALETTE.length];
         var k=r+','+c;
-        if(givens.has(k))d.classList.add('locked');
-        if(cats.has(k)){ d.innerHTML=CAT+(bad.has(k)?PROHIBIT:''); }
-        else if(marks.has(k)){ d.textContent='✕'; d.classList.add('mark'); }
+        if(S.givens.has(k))d.classList.add('locked');
+        if(S.cats.has(k)){ d.innerHTML=CAT+(bad.has(k)?PROHIBIT:''); }
+        else if(S.marks.has(k)){ d.textContent='✕'; d.classList.add('mark'); }
         d.dataset.r=r; d.dataset.c=c;
         board.appendChild(d);
       }
-      counter.textContent=cats.size+'/'+n;
+      counter.textContent=S.cats.size+'/'+n;
+      undoBtn.disabled=!S.history.length||S.over;
+      hintBtn.disabled=S.hintsLeft<=0||S.over;
     }
-    var HEART='<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z" fill="FILL"/></svg>';
-    var PAW='<svg viewBox="0 0 24 24" width="100%" height="100%"><g fill="FILL"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="4.9" cy="10.4" rx="1.9" ry="2.5" transform="rotate(-18 4.9 10.4)"/><ellipse cx="8.6" cy="7.4" rx="2" ry="2.7" transform="rotate(-6 8.6 7.4)"/><ellipse cx="15.4" cy="7.4" rx="2" ry="2.7" transform="rotate(6 15.4 7.4)"/><ellipse cx="19.1" cy="10.4" rx="1.9" ry="2.5" transform="rotate(18 19.1 10.4)"/></g></svg>';
     function burst(){
+      if(REDUCED)return;
       confetti.innerHTML='';
-      var fills=['#e86a92','#f28bb4','#b08968','#e23b3b','#f6a8c1'];
+      var fills=['#d14d79','#f28bb4','#b08968','#d92f2f','#f6a8c1'];
       for(var i=0;i<44;i++){
         var s=document.createElement('span');
         var sz=12+Math.random()*16;
@@ -193,86 +218,141 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
         s.style.animationDelay=(Math.random()*0.7)+'s';
         confetti.appendChild(s);
       }
-      setTimeout(function(){confetti.innerHTML='';},4200);
+      S.confettiTimer=setTimeout(function(){confetti.innerHTML='';},4200);
     }
     function checkWin(){
-      if(over)return;
-      if(cats.size===n&&conflicts().size===0){
-        over=true; stopTimer();
-        say('Purr-fect! You solved Level '+L.level+' in '+seconds+'s.');
-        root.querySelector('[data-md="wintext"]').textContent='You solved Level '+L.level+' in '+seconds+'s ('+fmt(seconds)+')';
+      if(S.over)return;
+      if(S.cats.size===S.n&&conflicts().size===0){
+        S.over=true; stopTimer();
+        say('Purr-fect! You solved Level '+S.L.level+' in '+S.seconds+'s.');
+        root.querySelector('[data-md="wintext"]').textContent='You solved Level '+S.L.level+' in '+S.seconds+'s ('+fmt(S.seconds)+')';
         burst();
         winModal.hidden=false;
         var p=loadProgress(); p.completed=p.completed||[];
-        if(p.completed.indexOf(L.level)<0)p.completed.push(L.level);
-        p.unlocked=Math.max(p.unlocked||1, Math.min(60, L.level+1));
+        if(p.completed.indexOf(S.L.level)<0)p.completed.push(S.L.level);
+        p.unlocked=Math.max(p.unlocked||1, Math.min(60, S.L.level+1));
         saveProgress(p);
+        render();
+        root.dispatchEvent(new CustomEvent('md:win',{detail:{level:S.L.level}}));
       }
     }
-    // Single-click 3-state cycle (the original web game's real behaviour):
-    // empty → ✕ mark → cat → empty. Every click advances one step instantly.
-    board.onclick=function(e){
-      var cell=e.target.closest('.md-cell'); if(!cell||over)return;
-      var r=+cell.dataset.r, c=+cell.dataset.c, k=r+','+c;
-      if(givens.has(k)){ say('That cat was here from the start — it is locked in place.'); return; }
-      if(cats.has(k)){
-        cats.delete(k); history.push({type:'uncat',k:k});
+    // Single-click 3-state cycle: empty → ✕ mark → cat → empty.
+    function cycleCell(r,c){
+      if(!S||S.over)return;
+      var k=r+','+c;
+      if(S.givens.has(k)){ say('That cat was here from the start — it is locked in place.'); return; }
+      if(S.cats.has(k)){
+        S.cats.delete(k); S.history.push({type:'uncat',k:k});
         say('Cleared row '+(r+1)+', column '+(c+1)+'.');
         render(); return;
       }
-      if(marks.has(k)){
-        marks.delete(k); cats.add(k); history.push({type:'marktocat',k:k});
+      if(S.marks.has(k)){
+        S.marks.delete(k); S.cats.add(k); S.history.push({type:'marktocat',k:k});
         say('Placed a cat at row '+(r+1)+', column '+(c+1)+'.');
         render(); checkWin(); return;
       }
-      marks.add(k); history.push({type:'mark',k:k});
+      S.marks.add(k); S.history.push({type:'mark',k:k});
       say('Marked row '+(r+1)+', column '+(c+1)+' with X.');
       render();
+    }
+    board.onclick=function(e){
+      var cell=e.target.closest('.md-cell'); if(!cell)return;
+      cycleCell(+cell.dataset.r,+cell.dataset.c);
     };
-    // Right-click shortcut: toggles only the ✕ mark (empty ↔ mark), never a cat.
+    board.onkeydown=function(e){
+      if(e.key!=='Enter'&&e.key!==' ')return;
+      var cell=e.target.closest('.md-cell'); if(!cell)return;
+      e.preventDefault(); cycleCell(+cell.dataset.r,+cell.dataset.c);
+    };
     board.oncontextmenu=function(e){
-      e.preventDefault(); if(over)return;
+      e.preventDefault(); if(!S||S.over)return;
       var cell=e.target.closest('.md-cell'); if(!cell)return;
       var r=+cell.dataset.r, c=+cell.dataset.c, k=r+','+c;
-      if(cats.has(k)||givens.has(k))return;
-      if(marks.has(k)){ marks.delete(k); history.push({type:'unmark',k:k}); say('Cleared the mark at row '+(r+1)+', column '+(c+1)+'.'); }
-      else{ marks.add(k); history.push({type:'mark',k:k}); say('Marked row '+(r+1)+', column '+(c+1)+' with X.'); }
+      if(S.cats.has(k)||S.givens.has(k))return;
+      if(S.marks.has(k)){ S.marks.delete(k); S.history.push({type:'unmark',k:k}); say('Cleared the mark at row '+(r+1)+', column '+(c+1)+'.'); }
+      else{ S.marks.add(k); S.history.push({type:'mark',k:k}); say('Marked row '+(r+1)+', column '+(c+1)+' with X.'); }
       render();
     };
-    root.querySelector('[data-md="hint"]').onclick=function(){
-      if(over||hintsLeft<=0){ if(hintsLeft<=0)say('No hints left on this level — trust your whiskers!'); return; }
-      var missing=L.solution.filter(function(p){return !cats.has(p[0]+','+p[1]);});
+    hintBtn.onclick=function(){
+      if(!S||S.over)return;
+      if(S.hintsLeft<=0){ say('No hints left on this level — trust your whiskers!'); return; }
+      var missing=S.L.solution.filter(function(p){return !S.cats.has(p[0]+','+p[1]);});
       if(!missing.length)return;
       var p=missing[Math.floor(Math.random()*missing.length)];
-      hintsLeft--; root.querySelector('[data-md="hints"]').textContent=hintsLeft;
+      S.hintsLeft--; root.querySelector('[data-md="hints"]').textContent=S.hintsLeft;
       say('Hint: inspect row '+(p[0]+1)+', column '+(p[1]+1)+'.');
       render();
       var cell=board.querySelector('[data-r="'+p[0]+'"][data-c="'+p[1]+'"]');
       if(cell){ cell.classList.add('hintpulse'); setTimeout(function(){cell.classList.remove('hintpulse');},1250); }
     };
-    root.querySelector('[data-md="undo"]').onclick=function(){
-      if(over)return; var h=history.pop(); if(!h){say('Nothing to undo yet.');return;}
-      if(h.type==='cat')cats.delete(h.k); else if(h.type==='uncat')cats.add(h.k);
-      else if(h.type==='mark')marks.delete(h.k); else if(h.type==='unmark')marks.add(h.k);
-      else if(h.type==='marktocat'){cats.delete(h.k); marks.add(h.k);}
+    undoBtn.onclick=function(){
+      if(!S||S.over)return; var h=S.history.pop(); if(!h){say('Nothing to undo yet.');return;}
+      if(h.type==='cat')S.cats.delete(h.k); else if(h.type==='uncat')S.cats.add(h.k);
+      else if(h.type==='mark')S.marks.delete(h.k); else if(h.type==='unmark')S.marks.add(h.k);
+      else if(h.type==='marktocat'){S.cats.delete(h.k); S.marks.add(h.k);}
       say('Undid your last move.'); render();
     };
     function restart(){
-      cats=new Set(givens); marks=new Set(); history=[]; hintsLeft=3; seconds=0; over=false;
-      root.querySelector('[data-md="hints"]').textContent=hintsLeft;
+      if(!S)return;
+      var givens=S.givens;
+      S.cats=new Set(givens); S.marks=new Set(); S.history=[]; S.hintsLeft=3; S.seconds=0; S.over=false;
+      root.querySelector('[data-md="hints"]').textContent=S.hintsLeft;
       winModal.hidden=true;
-      say('Level '+L.level+' restarted. Good luck!');
+      say('Level '+S.L.level+' restarted. Good luck!');
       render(); startTimer();
     }
+    function startTimer(){ stopTimer(); S.timer=setInterval(function(){S.seconds++;},1000); }
     root.querySelector('[data-md="restart"]').onclick=restart;
     root.querySelector('[data-md="again"]').onclick=function(){ winModal.hidden=true; restart(); };
     root.querySelector('[data-md="help"]').onclick=function(){ root.querySelector('[data-md="rulesmodal"]').hidden=false; };
+    nextBtn.onclick=function(){
+      if(!S)return;
+      if(S.L.level<60)loadLevel(S.L.level+1,{push:opts.syncUrl,scroll:true});
+    };
 
-    render(); startTimer();
-    say('Level '+L.level+' loaded. Good luck!');
-  };
+    function loadLevel(num,nav){
+      nav=nav||{};
+      var L=null;
+      for(var i=0;i<allLevels.length;i++)if(allLevels[i].level===num){L=allLevels[i];break;}
+      if(!L)return;
+      teardown();
+      S={ L:L, n:L.size,
+          givens:new Set((L.given||[]).map(function(p){return p[0]+','+p[1];})),
+          cats:new Set(), marks:new Set(), history:[],
+          hintsLeft:3, seconds:0, timer:null, over:false, confettiTimer:null };
+      S.cats=new Set(S.givens);
+      root.querySelector('[data-md="title"]').textContent='Level '+L.level;
+      root.querySelector('[data-md="diff"]').textContent=diffName(L.size)+' — '+L.size+'×'+L.size;
+      root.querySelector('[data-md="hints"]').textContent=S.hintsLeft;
+      nextBtn.style.display=L.level<60?'':'none';
+      render(); startTimer();
+      say('Level '+L.level+' loaded. Good luck!');
+      if(nav.push){
+        try{
+          history.pushState({mdLevel:L.level},'','/level/'+L.level+'/');
+          document.title='Meowdoku Level '+L.level+' — '+L.size+'×'+L.size+' '+diffName(L.size)+' Puzzle | Meowdoku';
+        }catch(e){}
+      }
+      if(nav.scroll)scrollToBoard();
+      root.dispatchEvent(new CustomEvent('md:levelchange',{detail:{level:L.level}}));
+    }
+    root._mdLoadLevel=loadLevel;
+    root._mdCleanup=teardown;
+    if(opts.syncUrl){
+      window.addEventListener('popstate',function(){
+        var m=window.location.pathname.match(/\/level\/(\d+)/);
+        if(m)loadLevel(parseInt(m[1],10),{});
+        // restore the server-rendered title pattern for the URL's level
+        var L2=null; for(var i=0;i<allLevels.length;i++)if(allLevels[i].level===(m?parseInt(m[1],10):0))L2=allLevels[i];
+        if(L2)document.title='Meowdoku Level '+L2.level+' — '+L2.size+'×'+L2.size+' '+diffName(L2.size)+' Puzzle | Meowdoku';
+      });
+    }
+    return loadLevel;
+  }
 
-  // First-visit rules modal (once per browser), plus auto-init of single-level games.
+  // Back-compat for page scripts that called initMeowdoku(root, levelObj).
+  window.initMeowdoku=function(root,L){ if(root._mdLoadLevel)root._mdLoadLevel(L.level,{}); };
+
   document.querySelectorAll('[data-md-root]').forEach(function(root){
     var modal=root.querySelector('[data-md="rulesmodal"]');
     function closeRules(){ modal.hidden=true; try{localStorage.setItem('meowdoku-rules-seen','1');}catch(e){} }
@@ -283,9 +363,10 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
 
     var s=root.parentElement.querySelector('script[type="application/json"][id^="md-data-"]');
     if(!s)return;
-    var data=JSON.parse(s.textContent);
-    if(Array.isArray(data)){ /* picker mode handled by page script */ return; }
-    window.initMeowdoku(root, data);
+    var all=JSON.parse(s.textContent);
+    var initial=parseInt(root.getAttribute('data-initial')||'1',10);
+    var load=setupRoot(root, all, {syncUrl:root.getAttribute('data-syncurl')==='1'});
+    load(initial,{});
   });
 })();
 </script>

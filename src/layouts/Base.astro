@@ -20,12 +20,17 @@ const canonical = SITE_URL + path;
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
+<meta property="og:image" content={SITE_URL + '/og-image.png'} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Meowdoku — the cat logic puzzle: a colored board with one cat per row, column and region" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={SITE_URL + '/og-image.png'} />
 {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 <style is:global>
   :root{--ink:#33302e;--muted:#6f6a66;--bg:#f5efe3;--card:#ffffff;--accent:#e86a92;--accent2:#7c5cbf;--border:#f0ddd0}
@@ -43,8 +48,8 @@ const canonical = SITE_URL + path;
   nav.main a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
   nav.main a:hover{color:var(--accent)}
   .eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:.75rem;font-weight:900;margin:2.4em 0 .15em}
-  .eyebrow.pink{color:#d96b8f}
-  .eyebrow.teal{color:#2a9d8f}
+  .eyebrow.pink{color:#b23a68}
+  .eyebrow.teal{color:#14705f}
   .eyebrow + h2{margin-top:.05em}
   html,body{overflow-x:clip}
   .band{width:100vw;margin-left:calc(50% - 50vw)}
@@ -53,7 +58,7 @@ const canonical = SITE_URL + path;
   footer.site .foot-logo{display:inline-flex;align-items:center;gap:9px;font-weight:900;font-size:1.2rem;color:#f3e7d7;text-decoration:none;margin-bottom:16px}
   footer.site .foot-logo .logo-cat{background:#f9efdb}
   footer.site .foot-groups{display:flex;gap:48px;flex-wrap:wrap;margin-bottom:18px}
-  footer.site .foot-groups h4{margin:0 0 8px;font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;color:#d9c7ae}
+  footer.site .foot-groups h2{margin:0 0 8px;font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;color:#e3d0b4;font-weight:900}
   footer.site .foot-groups nav{display:flex;flex-direction:column;gap:6px}
   footer.site a{color:#e9ded2;text-decoration:none}
   footer.site a:hover{color:var(--accent)}
@@ -63,7 +68,15 @@ const canonical = SITE_URL + path;
   .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
   .grid{display:grid;gap:14px}
   @media(min-width:640px){.grid.cols3{grid-template-columns:repeat(3,1fr)}.grid.cols2{grid-template-columns:repeat(2,1fr)}}
-  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 22px;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 22px;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none;transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease}
+  .btn:hover{background:#d14d79;transform:translateY(-1px)}
+  .btn:active{transform:scale(.97)}
+  .btn.secondary:hover{background:#fdf6ec;border-color:#e0c193}
+  :focus-visible{outline:3px solid #b23a68;outline-offset:2px;border-radius:6px}
+  ::selection{background:#ffd3e2;color:var(--ink)}
+  input{caret-color:#d14d79}
+  nav.main a{padding:8px 4px;border-radius:6px}
+  @media (prefers-reduced-motion: reduce){ .btn{transition:none} }
   .btn.secondary{background:#fff;color:var(--ink);border:2px solid var(--border)}
 </style>
 </head>
@@ -82,13 +95,13 @@ const canonical = SITE_URL + path;
   <a class="foot-logo" href="/"><span class="logo-cat"><CatFace /></span>Meowdoku</a>
   <div class="foot-groups">
     <div>
-      <h4>Guides</h4>
+      <h2>Guides</h2>
       <nav>
         <a href="/play">Play</a><a href="/levels">All Levels</a><a href="/how-to-play">How to Play</a><a href="/tips">Tips</a>
       </nav>
     </div>
     <div>
-      <h4>Site</h4>
+      <h2>Site</h2>
       <nav>
         <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
       </nav>

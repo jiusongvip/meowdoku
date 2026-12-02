@@ -15,9 +15,9 @@ const description = 'Play Meowdoku online for free. Pick any of the 60 levels â€
       var dataEl=document.querySelector('script[type="application/json"][id^="md-data-"]');
       var all=JSON.parse(dataEl.textContent);
       function progress(){try{return JSON.parse(localStorage.getItem('meowdoku-progress')||'{}');}catch(e){return{};}}
-      var current=1;
+      var current=parseInt(root.getAttribute('data-initial')||'1',10);
       function renderPicker(){
-        var pk=root.querySelector('[data-md="picker"]'); pk.innerHTML='';
+        var pk=root.querySelector('[data-md="picker"]'); if(!pk)return; pk.innerHTML='';
         var p=progress(); var unlocked=p.unlocked||1; var done=p.completed||[];
         all.forEach(function(L){
           var b=document.createElement('button'); b.type='button'; b.textContent=L.level;
@@ -27,17 +27,17 @@ const description = 'Play Meowdoku online for free. Pick any of the 60 levels â€
           if(L.level>unlocked&&done.indexOf(L.level)<0){b.classList.add('locked');}
           b.onclick=function(){
             if(L.level>unlocked&&done.indexOf(L.level)<0){alert('Finish level '+unlocked+' to unlock this one â€” or open it from the Levels page.');return;}
-            current=L.level; window.initMeowdoku(root, L); renderPicker();
-            window.scrollTo({top:0,behavior:'smooth'});
+            if(root._mdLoadLevel)root._mdLoadLevel(L.level,{scroll:true});
           };
           pk.appendChild(b);
         });
       }
-      // resume at first uncompleted unlocked level
+      root.addEventListener('md:levelchange',function(e){ current=e.detail.level; renderPicker(); });
+      root.addEventListener('md:win',function(){ renderPicker(); });
+      // resume at first uncompleted level (loads in place, no navigation)
       var p=progress(); var done=p.completed||[];
       var start=all.find(function(L){return done.indexOf(L.level)<0;})||all[0];
-      current=start.level;
-      window.initMeowdoku(root, start);
+      if(start.level!==current&&root._mdLoadLevel)root._mdLoadLevel(start.level,{});
       renderPicker();
     })();
   </script>

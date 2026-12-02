@@ -3,8 +3,8 @@ import Base from '../layouts/Base.astro';
 import Game from '../components/Game.astro';
 import levels from '../data/levels.json';
 const level1 = levels[0];
-const title = 'Meowdoku — Play the Cat Logic Puzzle Online (Queens with Cats)';
-const description = 'Play Meowdoku free in your browser: place one cat per row, column and color region, with no two cats touching. 60 hand-verified logic levels from 5×5 to 8×8.';
+const title = 'Meowdoku — Play the Cat Logic Puzzle Online';
+const description = 'Play Meowdoku free in your browser: a Queens-style cat logic puzzle. Place one cat per row, column and color region — no two cats touching. 60 verified levels.';
 const faqs = [
   ['What is Meowdoku?', 'Meowdoku is a cat-themed logic puzzle in the Queens / 1-Star-Battle family. On an N×N board divided into N colored regions, you place exactly N cats — one per row, one per column and one per region — and no two cats may touch, not even diagonally. Every puzzle has exactly one solution that can be found by pure logic.'],
   ['How do I play Meowdoku?', 'Click a cell to cycle through its states: the first click marks it with a ✕, the second click places a cat, and the third click clears it again. Right-click toggles a ✕ mark directly. Cats that break a rule get a red prohibition sign until the clash is fixed. There are no hearts on the web version — take your time and work from the smallest regions first. (The original mobile app does use a 3-heart system.) Place all N cats with no clashes to clear the level.'],
@@ -29,7 +29,12 @@ const jsonLd = [
   <section class="band white-band"><div class="band-inner">
     <p class="eyebrow pink">Game Overview</p>
     <h2>What Is Meowdoku?</h2>
-    <p>Meowdoku takes the classic Queens puzzle (also known as 1-Star-Battle or Star Battle) and gives it a litter of cats. The board is split into colored regions of many shapes. Your job is to find the one arrangement of cats that satisfies every rule at once. There is no timer pressure and no guessing: each puzzle has a single solution, and it can always be reached by careful deduction.</p>
+    <p>Meowdoku takes the classic Queens puzzle (also known as 1-Star-Battle or Star Battle) and gives it a litter of cats. The board is split into colored regions of many shapes. Your job is to find the one arrangement of cats that satisfies every rule at once. There is no timer pressure and no guessing: each Meowdoku puzzle has a single solution, and it can always be reached by careful deduction.</p>
+    <p>When you play Meowdoku, every move teaches you something. Placing one cat rules out its whole row, its whole column, its whole region and every cell around it, so the board quietly narrows until the next cat has nowhere else to sit. That chain of small certainties is what makes a Meowdoku game so satisfying: you are never gambling, you are reasoning — and when the last cat clicks into place, the whole board makes sense at a glance.</p>
+    <figure class="board-figure">
+      <img src="/images/meowdoku-board.png" width="800" height="800" loading="lazy" alt="A solved Meowdoku board — one cat in every row, column and color region, no two cats touching" />
+      <figcaption>A solved Meowdoku board: five cats on a 5×5 Meowdoku puzzle, one in every row, column and color region, with no two cats touching — not even at the corners.</figcaption>
+    </figure>
     <div class="grid cols3">
       <div class="card peach"><h3>One per line</h3><p>Every row and every column must contain exactly one cat.</p></div>
       <div class="card peach"><h3>One per region</h3><p>Every colored region must contain exactly one cat — no more, no less.</p></div>
@@ -70,6 +75,16 @@ const jsonLd = [
       <div class="card"><h3>Free, no sign-up</h3><p>Plays instantly in any modern browser, on phone or desktop. No downloads, no accounts.</p></div>
     </div>
 
+    <p class="eyebrow pink">Strategy Basics</p>
+    <h2>Meowdoku Strategy Basics</h2>
+    <p>Good Meowdoku strategy is mostly good housekeeping. The players who finish hard Meowdoku levels fastest are not guessing better — they are marking better. Every ✕ you place is a fact you no longer have to hold in your head, and a Meowdoku board covered in honest ✕ marks practically solves itself. These four habits carry you from the gentle 5×5 boards all the way to the 8×8 experts.</p>
+    <div class="grid cols2">
+      <div class="card"><h3>Start with the smallest region</h3><p>A region with one or two cells is the loudest clue on any Meowdoku board. A single-cell region is a free cat, and a two-cell region usually falls as soon as a neighboring line is claimed. Scan the colors by size before you look anywhere else.</p></div>
+      <div class="card"><h3>Mark everything a cat blocks</h3><p>The moment a cat lands, mark its row, its column, its region and all eight cells around it. In a Meowdoku puzzle the no-touch rule quietly removes more cells than any other rule, and those marks are what expose the next forced cat.</p></div>
+      <div class="card"><h3>Watch for line locks</h3><p>If every remaining cell of a region sits inside one row or one column, that line's cat belongs to the region — so the rest of the line can be cleared for everyone else. Line locks are the engine of mid-game Meowdoku progress, especially on 6×6 and 7×7 boards.</p></div>
+      <div class="card"><h3>Think in pairs when stuck</h3><p>Two regions squeezed into the same two rows or columns must hold both of those lines' cats between them, so no other region can use those lines. Spotting one locked pair often unlocks half the board — and if you are truly stuck, a Meowdoku hint will point you at one cell worth a second look.</p></div>
+    </div>
+
     <div class="library-panel">
       <h2>Meowdoku Walkthrough Library</h2>
       <p>Browse all 60 Meowdoku levels grouped by difficulty — 20 Easy (5×5), 20 Medium (6×6), 15 Hard (7×7) and 5 Expert (8×8) puzzles — or jump straight to a level:</p>
@@ -80,7 +95,7 @@ const jsonLd = [
       <p><a href="/levels">Open the Level Index →</a></p>
     </div>
 
-    <p class="eyebrow pink">Common Questions</p>
+    <p class="eyebrow teal">Common Questions</p>
     <h2>Frequently Asked Questions</h2>
     {faqs.map(([q, a]) => (<div class="card" style="margin-bottom:10px"><h3>{q}</h3><p>{a}</p></div>))}
 
@@ -97,7 +112,7 @@ const jsonLd = [
 
   <section class="band cta-band"><div class="band-inner">
     <h2>Ready to play?</h2>
-    <p>Pick a level and start placing cats — every puzzle has exactly one solution, and it's waiting for you.</p>
+    <p>Pick a Meowdoku level and start placing cats — every Meowdoku puzzle has exactly one solution, and it is waiting for you.</p>
     <p><a class="btn cta-btn" href="/levels">Browse all 60 levels</a></p>
   </div></section>
 
@@ -108,11 +123,15 @@ const jsonLd = [
       form.addEventListener('submit',function(e){
         e.preventDefault();
         var n=parseInt(document.getElementById('level-jump-input').value,10);
-        if(n>=1&&n<=60)window.location.href='/level/'+n;
+        var root=document.querySelector('[data-md-root]');
+        if(n>=1&&n<=60&&root&&root._mdLoadLevel)root._mdLoadLevel(n,{scroll:true});
       });
     })();
   </script>
   <style>
+    .board-figure{margin:22px auto 6px;max-width:430px;text-align:center}
+    .board-figure img{width:100%;height:auto;border-radius:18px;box-shadow:0 10px 28px rgba(90,70,40,.14)}
+    .board-figure figcaption{margin-top:10px;font-size:.92rem;color:#5f5342;font-weight:600}
     .hero-band{background:#f7e8da}
     .hero-band .band-inner{padding-top:18px}
     .white-band{background:#fff}
