@@ -1,84 +1,159 @@
 ---
-// Reusable Meowdoku game board. Props: level = {level,size,regions,solution}
+// Reusable Meowdoku game board (v2 — modelled on the original web game).
+// Props: level = {level,size,regions,solution,given}
 // If `picker` is true, also expects `allLevels` and renders a level picker.
+// Interaction: single click = toggle ✕ mark, double click = place cat,
+// click a placed cat = remove it. No hearts, no solution checking —
+// conflicting cats get a red prohibition overlay. Givens are locked.
 const { level, picker = false, allLevels = null } = Astro.props;
 const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
 ---
 <div class="md-game" data-md-root>
-  <div class="md-hud">
-    <div class="md-hud-row">
-      <strong data-md="title">Level {level.level}</strong>
-      <span data-md="diff"></span>
-      <span data-md="counter">🐱 0/{level.size}</span>
-      <span data-md="hearts" aria-label="hearts">❤️❤️❤️</span>
-      <span data-md="timer">⏱ 0:00</span>
+  <div class="md-head">
+    <h2 class="md-title" data-md="title">Level {level.level}</h2>
+    <p class="md-diff" data-md="diff"></p>
+  </div>
+  <div class="md-card">
+    <div class="md-toolbar">
+      <span class="md-counter"><span class="md-counter-cat" data-md="countercat"></span><span data-md="counter">0/{level.size}</span></span>
+      <span class="md-tools">
+        <a class="md-iconbtn" href="/levels" title="All levels" aria-label="All levels"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></a>
+        <button type="button" class="md-iconbtn" data-md="hint" title="Hint" aria-label="Hint"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="md-badge" data-md="hints">3</span></button>
+        <button type="button" class="md-iconbtn" data-md="undo" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 3 10l5 5"/><path d="M3 10h11a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button type="button" class="md-iconbtn" data-md="restart" title="Restart" aria-label="Restart"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg></button>
+        <button type="button" class="md-iconbtn" data-md="help" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7"/><circle cx="12" cy="17.5" r="0.6" fill="currentColor"/></svg></button>
+      </span>
     </div>
-    <div class="md-hud-row">
-      <button type="button" class="md-btn md-mode" data-md="mode">🐱 Cat mode</button>
-      <button type="button" class="md-btn" data-md="hint">💡 Hint (<span data-md="hints">3</span>)</button>
-      <button type="button" class="md-btn" data-md="undo">↩ Undo</button>
-      <button type="button" class="md-btn" data-md="restart">↻ Restart</button>
+    <div class="md-board" data-md="board" role="grid" aria-label="Meowdoku board"></div>
+    <p class="md-status" data-md="status" role="status">Loading…</p>
+    <div class="md-confetti" data-md="confetti" aria-hidden="true"></div>
+  </div>
+
+  <div class="md-modal-back" data-md="rulesmodal" hidden>
+    <div class="md-modal" role="dialog" aria-modal="true" aria-label="How to play Meowdoku">
+      <h3>How to Play</h3>
+      <ul class="md-rules">
+        <li><span class="md-rule-ic">🐾</span><span><strong>One cat per row and column.</strong> Every line gets exactly one cat.</span></li>
+        <li><span class="md-rule-ic">🎨</span><span><strong>One cat per colour.</strong> Each coloured region also gets exactly one cat.</span></li>
+        <li><span class="md-rule-ic">🚫</span><span><strong>Cats can't touch.</strong> Not side by side, not corner to corner.</span></li>
+        <li><span class="md-rule-ic">✏️</span><span><strong>Click</strong> a cell to mark ✕, <strong>double-click</strong> to place a cat, click a cat to remove it.</span></li>
+      </ul>
+      <div class="md-modal-btns">
+        <button type="button" class="btn secondary" data-md="rulesskip">Skip</button>
+        <button type="button" class="btn" data-md="rulesplay">Play</button>
+      </div>
     </div>
   </div>
-  <div class="md-board" data-md="board" role="grid" aria-label="Meowdoku board"></div>
-  <p class="md-msg" data-md="msg">Tap a cell to place a cat. Right-click (or Mark mode) places a ✕.</p>
-  <div class="md-win" data-md="win" hidden>
-    <p data-md="wintext">🎉 You did it!</p>
-    <a class="btn" data-md="next" href="#">Next Level →</a>
+
+  <div class="md-modal-back" data-md="winmodal" hidden>
+    <div class="md-modal md-winmodal" role="dialog" aria-modal="true" aria-label="Level complete">
+      <div class="md-win-cat" data-md="wincat"></div>
+      <h3>Purr-fect!</h3>
+      <p data-md="wintext">You solved this level!</p>
+      <div class="md-modal-btns">
+        <button type="button" class="btn secondary" data-md="again">Play Again</button>
+        <a class="btn" data-md="next" href="#">Next Level</a>
+      </div>
+    </div>
   </div>
+
   {picker && <div class="md-picker" data-md="picker"></div>}
 </div>
 <script type="application/json" id={dataId} set:html={JSON.stringify(picker ? allLevels : level)} />
 <style is:global>
-  .md-game{max-width:520px;margin:0 auto}
-  .md-hud{margin-bottom:10px}
-  .md-hud-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:1rem}
-  .md-hud-row [data-md="counter"]{margin-left:auto;font-weight:700}
-  .md-btn{background:#fff;border:2px solid var(--border,#f0ddd0);border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer;font-size:.92rem}
-  .md-btn.active{background:#ffe5ec;border-color:#e86a92}
-  .md-board{display:grid;gap:0;border:3px solid #33302e;border-radius:10px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-  .md-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(1.1rem,6vw,1.8rem);cursor:pointer;border-right:1px solid rgba(51,48,46,.25);border-bottom:1px solid rgba(51,48,46,.25);min-height:44px}
-  .md-cell.br{border-right:3px solid #33302e}
-  .md-cell.bb{border-bottom:3px solid #33302e}
-  .md-cell.mark{color:#8a837e;font-size:clamp(.9rem,4vw,1.3rem)}
-  .md-cell.conflict{background:#ff5a5a !important;color:#fff}
-  .md-cell.shake{animation:mdshake .35s}
-  @keyframes mdshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-  .md-msg{text-align:center;color:var(--muted,#6f6a66);min-height:1.6em}
-  .md-win{text-align:center;font-size:1.2rem;font-weight:700}
+  .md-game{max-width:560px;margin:0 auto;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  .md-head{text-align:center;margin:6px 0 12px}
+  .md-title{font-size:2rem;font-weight:900;margin:0;line-height:1.15}
+  .md-diff{margin:2px 0 0;text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:800;color:var(--muted,#6f6a66)}
+  .md-card{position:relative;background:#fff;border-radius:26px;box-shadow:0 12px 34px rgba(90,70,40,.13);padding:18px 18px 14px}
+  .md-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .md-counter{display:inline-flex;align-items:center;gap:7px;background:#fdf6ec;border:2px solid #f3e3cb;border-radius:999px;padding:4px 14px 4px 8px;font-weight:900;font-size:1.05rem}
+  .md-counter [data-md="counter"]{color:#2f9e63}
+  .md-counter-cat{display:inline-flex;width:26px;height:26px}
+  .md-counter-cat svg{width:100%;height:100%}
+  .md-tools{display:inline-flex;gap:8px}
+  .md-iconbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid #f0e6d8;box-shadow:0 3px 8px rgba(90,70,40,.10);color:#5b5248;cursor:pointer;text-decoration:none}
+  .md-iconbtn:hover{border-color:#e8cfae;transform:translateY(-1px)}
+  .md-badge{position:absolute;top:-6px;right:-6px;background:#e86a92;color:#fff;font-size:.68rem;font-weight:900;min-width:19px;height:19px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+  .md-board{display:grid;gap:4px;max-width:430px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .md-cell{position:relative;aspect-ratio:1;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -3px 6px rgba(90,70,40,.08),0 1px 2px rgba(90,70,40,.10);display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:40px}
+  .md-cell .md-cat{width:92%;height:92%;pointer-events:none}
+  .md-cell .md-prohibit{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none}
+  .md-cell.locked{box-shadow:inset 0 0 0 3px rgba(90,70,40,.35),0 1px 2px rgba(90,70,40,.10)}
+  .md-cell.mark{color:#9a9186;font-weight:900;font-size:clamp(.85rem,3.5vw,1.15rem)}
+  .md-cell.hintpulse{animation:mdpulse 1.2s ease-in-out}
+  @keyframes mdpulse{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}25%,75%{box-shadow:inset 0 0 0 4px #ffb703,0 0 0 4px rgba(255,183,3,.45)}}
+  .md-status{max-width:430px;margin:14px auto 4px;background:#faf3e7;border-radius:12px;padding:9px 14px;text-align:center;color:#6f6455;font-weight:700;font-size:.95rem;min-height:1.5em}
+  .md-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:26px}
+  .md-confetti span{position:absolute;top:-8%;animation:mdfall linear forwards}
+  @keyframes mdfall{to{transform:translateY(560px) rotate(340deg);opacity:.9}}
+  .md-modal-back{position:fixed;inset:0;background:rgba(60,45,25,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+  .md-modal-back[hidden]{display:none}
+  .md-modal{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(60,45,25,.35);text-align:left}
+  .md-modal h3{margin:0 0 14px;font-size:1.5rem;font-weight:900;text-align:center}
+  .md-rules{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px}
+  .md-rules li{display:flex;gap:12px;align-items:flex-start;font-size:.98rem;line-height:1.45}
+  .md-rule-ic{font-size:1.3rem;line-height:1.2}
+  .md-modal-btns{display:flex;gap:10px;justify-content:center}
+  .md-winmodal{text-align:center}
+  .md-win-cat{width:110px;height:110px;margin:0 auto 6px}
+  .md-win-cat svg{width:100%;height:100%}
+  .md-winmodal p{font-size:1.08rem;font-weight:700;color:#6f6455;margin:0 0 18px}
   .md-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:16px}
-  .md-picker button{padding:10px 0;border-radius:10px;border:2px solid var(--border,#f0ddd0);background:#fff;font-weight:700;cursor:pointer}
+  .md-picker button{padding:10px 0;border-radius:10px;border:2px solid var(--border,#f0ddd0);background:#fff;font-weight:800;cursor:pointer;font-family:inherit}
   .md-picker button.done{background:#d8f3dc}
   .md-picker button.locked{opacity:.4;cursor:not-allowed}
   .md-picker button.current{border-color:#e86a92;background:#ffe5ec}
 </style>
 <script is:inline>
 (function(){
-  var PALETTE=['#ffd6e0','#ffe5b4','#fff3b0','#d8f3dc','#bde0fe','#e7c6ff','#ffc8dd','#b8f1f1','#fde2b8','#d0f4de'];
+  var PALETTE=['#a9d6ff','#b9e7c0','#ffd3e2','#bfeef2','#ffedb0','#e3ccff','#ffdcb3','#ffc2dd','#b8ead9','#e6f5b8'];
+  // Original illustrated cat face (drawn for this site): cream tabby, big eyes, pink nose.
+  var CAT='<svg class="md-cat" viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M24 40 L17 13 L43 23 Z" fill="#f3e2c8" stroke="#d9bf9c" stroke-width="2.5" stroke-linejoin="round"/>'
+    +'<path d="M76 40 L83 13 L57 23 Z" fill="#f3e2c8" stroke="#d9bf9c" stroke-width="2.5" stroke-linejoin="round"/>'
+    +'<path d="M25 35 L21.5 19 L37 25 Z" fill="#f6a8c1"/>'
+    +'<path d="M75 35 L78.5 19 L63 25 Z" fill="#f6a8c1"/>'
+    +'<ellipse cx="50" cy="59" rx="35" ry="31" fill="#f9efdb" stroke="#d9bf9c" stroke-width="2.5"/>'
+    +'<path d="M38 33 v7 M50 31 v8 M62 33 v7" stroke="#d9bf9c" stroke-width="3" stroke-linecap="round"/>'
+    +'<ellipse cx="36" cy="57" rx="5.5" ry="8" fill="#33302e"/><ellipse cx="64" cy="57" rx="5.5" ry="8" fill="#33302e"/>'
+    +'<circle cx="38" cy="53.5" r="2" fill="#fff"/><circle cx="66" cy="53.5" r="2" fill="#fff"/>'
+    +'<path d="M45 68 Q50 65 55 68 Q52.5 73 50 73 Q47.5 73 45 68 Z" fill="#f28bb4"/>'
+    +'<path d="M50 73 q-1.5 4.5 -6 3.5 M50 73 q1.5 4.5 6 3.5" stroke="#b08968" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    +'<path d="M6 60 L24 63 M8 72 L25 69 M94 60 L76 63 M92 72 L75 69" stroke="#cbb493" stroke-width="2.2" stroke-linecap="round"/>'
+    +'<ellipse cx="25" cy="70" rx="5" ry="3.4" fill="#ffd3e2" opacity=".8"/><ellipse cx="75" cy="70" rx="5" ry="3.4" fill="#ffd3e2" opacity=".8"/>'
+    +'</svg>';
+  var PROHIBIT='<svg class="md-prohibit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="rgba(255,255,255,.18)" stroke="#e23b3b" stroke-width="10"/><line x1="24" y1="76" x2="76" y2="24" stroke="#e23b3b" stroke-width="10" stroke-linecap="round"/></svg>';
   function diffName(size){return size<=5?'Easy':size===6?'Medium':size===7?'Hard':'Expert';}
   function loadProgress(){try{return JSON.parse(localStorage.getItem('meowdoku-progress')||'{}');}catch(e){return{};}}
   function saveProgress(p){try{localStorage.setItem('meowdoku-progress',JSON.stringify(p));}catch(e){}}
 
   window.initMeowdoku=function(root, L){
-    var n=L.size, solSet=new Set(L.solution.map(function(p){return p[0]+','+p[1];}));
-    var cats=new Set(), marks=new Set(), history=[];
-    var hearts=3, hintsLeft=3, mode='cat', seconds=0, timer=null, over=false, hinted=new Set();
+    if(root._mdCleanup)root._mdCleanup();
+    var n=L.size;
+    var givens=new Set((L.given||[]).map(function(p){return p[0]+','+p[1];}));
+    var cats=new Set(givens), marks=new Set(), history=[];
+    var hintsLeft=3, seconds=0, timer=null, over=false, pending=null, pendingTimer=null;
     var board=root.querySelector('[data-md="board"]');
-    var msg=root.querySelector('[data-md="msg"]');
+    var status=root.querySelector('[data-md="status"]');
     var counter=root.querySelector('[data-md="counter"]');
-    var heartsEl=root.querySelector('[data-md="hearts"]');
-    var timerEl=root.querySelector('[data-md="timer"]');
-    var winEl=root.querySelector('[data-md="win"]');
+    var winModal=root.querySelector('[data-md="winmodal"]');
+    var confetti=root.querySelector('[data-md="confetti"]');
     root.querySelector('[data-md="title"]').textContent='Level '+L.level;
-    root.querySelector('[data-md="diff"]').textContent=n+'×'+n+' · '+diffName(n);
+    root.querySelector('[data-md="diff"]').textContent=diffName(n)+' — '+n+'×'+n;
     root.querySelector('[data-md="hints"]').textContent=hintsLeft;
+    root.querySelector('[data-md="countercat"]').innerHTML=CAT;
+    root.querySelector('[data-md="wincat"]').innerHTML=CAT;
     var nextBtn=root.querySelector('[data-md="next"]');
-    if(nextBtn){ if(L.level<60){nextBtn.href='/level/'+(L.level+1); nextBtn.style.display='';} else {nextBtn.style.display='none';} }
-    winEl.hidden=true;
+    if(L.level<60){nextBtn.href='/level/'+(L.level+1); nextBtn.style.display='';}else{nextBtn.style.display='none';}
+    winModal.hidden=true;
 
     function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-    function startTimer(){stopTimer(); timer=setInterval(function(){seconds++; timerEl.textContent='⏱ '+fmt(seconds);},1000);}
+    function say(t){status.textContent=t;}
+    function startTimer(){stopTimer(); timer=setInterval(function(){seconds++;},1000);}
     function stopTimer(){if(timer){clearInterval(timer); timer=null;}}
+    root._mdCleanup=function(){stopTimer(); if(pendingTimer){clearTimeout(pendingTimer); pendingTimer=null;}};
+
     function conflicts(){
       var bad=new Set(); var arr=[...cats].map(function(k){return k.split(',').map(Number);});
       for(var i=0;i<arr.length;i++)for(var j=i+1;j<arr.length;j++){
@@ -93,95 +168,126 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
       for(var r=0;r<n;r++)for(var c=0;c<n;c++){
         var d=document.createElement('div'); d.className='md-cell'; d.setAttribute('role','gridcell');
         d.style.background=PALETTE[L.regions[r][c]%PALETTE.length];
-        if(c<n-1&&L.regions[r][c]!==L.regions[r][c+1])d.classList.add('br');
-        if(r<n-1&&L.regions[r][c]!==L.regions[r+1][c])d.classList.add('bb');
         var k=r+','+c;
-        if(cats.has(k)){d.textContent='🐱'; if(bad.has(k))d.classList.add('conflict');}
-        else if(marks.has(k)){d.textContent='✕'; d.classList.add('mark');}
+        if(givens.has(k))d.classList.add('locked');
+        if(cats.has(k)){ d.innerHTML=CAT+(bad.has(k)?PROHIBIT:''); }
+        else if(marks.has(k)){ d.textContent='✕'; d.classList.add('mark'); }
         d.dataset.r=r; d.dataset.c=c;
         board.appendChild(d);
       }
-      counter.textContent='🐱 '+cats.size+'/'+n;
-      heartsEl.textContent='❤️'.repeat(hearts)+'🖤'.repeat(3-hearts);
+      counter.textContent=cats.size+'/'+n;
+    }
+    function burst(){
+      confetti.innerHTML='';
+      var pieces=['❤️','🐾','💗','🐾','💖'];
+      for(var i=0;i<44;i++){
+        var s=document.createElement('span');
+        s.textContent=pieces[i%pieces.length];
+        s.style.left=(Math.random()*96)+'%';
+        s.style.fontSize=(12+Math.random()*16)+'px';
+        s.style.animationDuration=(1.6+Math.random()*1.8)+'s';
+        s.style.animationDelay=(Math.random()*0.7)+'s';
+        confetti.appendChild(s);
+      }
+      setTimeout(function(){confetti.innerHTML='';},4200);
     }
     function checkWin(){
-      if(cats.size===n){
+      if(over)return;
+      if(cats.size===n&&conflicts().size===0){
         over=true; stopTimer();
-        msg.textContent='';
-        root.querySelector('[data-md="wintext"]').textContent='🎉 Level '+L.level+' complete in '+fmt(seconds)+'!';
-        winEl.hidden=false;
+        say('Purr-fect! You solved Level '+L.level+' in '+seconds+'s.');
+        root.querySelector('[data-md="wintext"]').textContent='You solved Level '+L.level+' in '+seconds+'s ('+fmt(seconds)+')';
+        burst();
+        winModal.hidden=false;
         var p=loadProgress(); p.completed=p.completed||[];
         if(p.completed.indexOf(L.level)<0)p.completed.push(L.level);
         p.unlocked=Math.max(p.unlocked||1, Math.min(60, L.level+1));
         saveProgress(p);
-        var pk=root.querySelector('[data-md="picker"]'); if(pk)renderPicker(pk);
       }
     }
-    function loseHeart(cellEl){
-      hearts--; render();
-      if(cellEl){cellEl.classList.add('shake');}
-      if(hearts<=0){over=true; stopTimer(); msg.textContent='💔 Out of hearts! Tap Restart to try again.';}
-      else msg.textContent='😿 That spot is wrong — you lost a heart ('+hearts+' left).';
-    }
-    function placeCat(r,c,cellEl,isHint){
+    function toggleMark(r,c){
       var k=r+','+c;
-      if(!solSet.has(k)&&!isHint){ loseHeart(cellEl); return; }
+      if(marks.has(k)){marks.delete(k); history.push({type:'unmark',k:k}); say('Removed the ✕ from row '+(r+1)+', column '+(c+1)+'.');}
+      else{marks.add(k); history.push({type:'mark',k:k}); say('Marked row '+(r+1)+', column '+(c+1)+' with a ✕.');}
+      render();
+    }
+    function placeCat(r,c){
+      var k=r+','+c;
       cats.add(k); marks.delete(k); history.push({type:'cat',k:k});
+      say('Placed a cat at row '+(r+1)+', column '+(c+1)+'.');
       render(); checkWin();
+    }
+    function removeCat(r,c){
+      var k=r+','+c;
+      cats.delete(k); history.push({type:'uncat',k:k});
+      say('Removed a cat from row '+(r+1)+', column '+(c+1)+'.');
+      render();
     }
     board.onclick=function(e){
       var cell=e.target.closest('.md-cell'); if(!cell||over)return;
       var r=+cell.dataset.r, c=+cell.dataset.c, k=r+','+c;
-      if(mode==='mark'){
-        if(cats.has(k))return;
-        if(marks.has(k)){marks.delete(k); history.push({type:'unmark',k:k});} else {marks.add(k); history.push({type:'mark',k:k});}
-        render(); return;
+      if(cats.has(k)){
+        if(givens.has(k)){ say('That cat was here from the start — it is locked in place.'); return; }
+        if(pendingTimer){clearTimeout(pendingTimer); pendingTimer=null; pending=null;}
+        removeCat(r,c); return;
       }
-      if(cats.has(k)){cats.delete(k); history.push({type:'uncat',k:k}); render(); return;}
-      placeCat(r,c,cell,false);
+      // empty or marked cell: single click marks (after a short wait), double click places a cat
+      if(pending===k&&pendingTimer){
+        clearTimeout(pendingTimer); pendingTimer=null; pending=null;
+        placeCat(r,c); return;
+      }
+      pending=k;
+      pendingTimer=setTimeout(function(){ pendingTimer=null; pending=null; toggleMark(r,c); },250);
     };
     board.oncontextmenu=function(e){
       e.preventDefault(); if(over)return;
       var cell=e.target.closest('.md-cell'); if(!cell)return;
       var r=+cell.dataset.r, c=+cell.dataset.c, k=r+','+c;
       if(cats.has(k))return;
-      if(marks.has(k)){marks.delete(k); history.push({type:'unmark',k:k});} else {marks.add(k); history.push({type:'mark',k:k});}
-      render();
+      if(pendingTimer){clearTimeout(pendingTimer); pendingTimer=null; pending=null;}
+      toggleMark(r,c);
     };
-    var modeBtn=root.querySelector('[data-md="mode"]');
-    function setMode(m){mode=m; modeBtn.textContent=m==='cat'?'🐱 Cat mode':'✕ Mark mode'; modeBtn.classList.toggle('active',m==='mark');}
-    modeBtn.onclick=function(){setMode(mode==='cat'?'mark':'cat');};
     root.querySelector('[data-md="hint"]').onclick=function(){
-      if(over||hintsLeft<=0)return;
+      if(over||hintsLeft<=0){ if(hintsLeft<=0)say('No hints left on this level — trust your whiskers!'); return; }
       var missing=L.solution.filter(function(p){return !cats.has(p[0]+','+p[1]);});
       if(!missing.length)return;
       var p=missing[Math.floor(Math.random()*missing.length)];
       hintsLeft--; root.querySelector('[data-md="hints"]').textContent=hintsLeft;
-      cats.add(p[0]+','+p[1]); marks.delete(p[0]+','+p[1]); history.push({type:'cat',k:p[0]+','+p[1]});
-      msg.textContent='💡 A cat was hiding there!'; render(); checkWin();
+      say('Hint: inspect row '+(p[0]+1)+', column '+(p[1]+1)+'.');
+      render();
+      var cell=board.querySelector('[data-r="'+p[0]+'"][data-c="'+p[1]+'"]');
+      if(cell){ cell.classList.add('hintpulse'); setTimeout(function(){cell.classList.remove('hintpulse');},1250); }
     };
     root.querySelector('[data-md="undo"]').onclick=function(){
-      if(over)return; var h=history.pop(); if(!h)return;
+      if(over)return; var h=history.pop(); if(!h){say('Nothing to undo yet.');return;}
       if(h.type==='cat')cats.delete(h.k); else if(h.type==='uncat')cats.add(h.k);
       else if(h.type==='mark')marks.delete(h.k); else if(h.type==='unmark')marks.add(h.k);
-      render();
+      say('Undid your last move.'); render();
     };
-    root.querySelector('[data-md="restart"]').onclick=function(){
-      cats.clear(); marks.clear(); history=[]; hearts=3; hintsLeft=3; seconds=0; over=false;
+    function restart(){
+      cats=new Set(givens); marks=new Set(); history=[]; hintsLeft=3; seconds=0; over=false;
       root.querySelector('[data-md="hints"]').textContent=hintsLeft;
-      timerEl.textContent='⏱ 0:00'; winEl.hidden=true;
-      msg.textContent='Fresh start! Tap a cell to place a cat.'; render(); startTimer();
-    };
+      winModal.hidden=true;
+      say('Level '+L.level+' restarted. Good luck!');
+      render(); startTimer();
+    }
+    root.querySelector('[data-md="restart"]').onclick=restart;
+    root.querySelector('[data-md="again"]').onclick=function(){ winModal.hidden=true; restart(); };
+    root.querySelector('[data-md="help"]').onclick=function(){ root.querySelector('[data-md="rulesmodal"]').hidden=false; };
+
     render(); startTimer();
+    say('Level '+L.level+' loaded. Good luck!');
   };
 
-  function renderPicker(pk){
-    // filled by /play page script
-  }
-  window.__mdRenderPicker=renderPicker;
-
-  // Auto-init single-level games: root followed by a JSON script tag whose id starts with md-data-
+  // First-visit rules modal (once per browser), plus auto-init of single-level games.
   document.querySelectorAll('[data-md-root]').forEach(function(root){
+    var modal=root.querySelector('[data-md="rulesmodal"]');
+    function closeRules(){ modal.hidden=true; try{localStorage.setItem('meowdoku-rules-seen','1');}catch(e){} }
+    root.querySelector('[data-md="rulesskip"]').onclick=closeRules;
+    root.querySelector('[data-md="rulesplay"]').onclick=closeRules;
+    var seen=false; try{seen=!!localStorage.getItem('meowdoku-rules-seen');}catch(e){}
+    if(!seen)modal.hidden=false;
+
     var s=root.parentElement.querySelector('script[type="application/json"][id^="md-data-"]');
     if(!s)return;
     var data=JSON.parse(s.textContent);

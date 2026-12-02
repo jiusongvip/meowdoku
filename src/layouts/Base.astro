@@ -17,17 +17,21 @@ const canonical = SITE_URL + path;
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 <style is:global>
-  :root{--ink:#33302e;--muted:#6f6a66;--bg:#fff9f2;--card:#ffffff;--accent:#e86a92;--accent2:#7c5cbf;--border:#f0ddd0}
+  :root{--ink:#33302e;--muted:#6f6a66;--bg:#f5efe3;--card:#ffffff;--accent:#e86a92;--accent2:#7c5cbf;--border:#f0ddd0}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  body{margin:0;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  h1,h2,h3{font-weight:800}
   a{color:var(--accent2)}
   .wrap{max-width:860px;margin:0 auto;padding:0 16px}
-  header.site{position:sticky;top:0;background:rgba(255,249,242,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);z-index:50}
+  header.site{position:sticky;top:0;background:rgba(245,239,227,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);z-index:50}
   header.site .wrap{display:flex;align-items:center;gap:18px;padding-top:10px;padding-bottom:10px}
   .logo{font-weight:800;font-size:1.25rem;color:var(--ink);text-decoration:none}
   nav.main{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}

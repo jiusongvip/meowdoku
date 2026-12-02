@@ -7,7 +7,7 @@ const title = 'Meowdoku — Play the Cat Logic Puzzle Online (Queens with Cats)'
 const description = 'Play Meowdoku free in your browser: place one cat per row, column and color region, with no two cats touching. 60 hand-verified logic levels from 5×5 to 8×8.';
 const faqs = [
   ['What is Meowdoku?', 'Meowdoku is a cat-themed logic puzzle in the Queens / 1-Star-Battle family. On an N×N board divided into N colored regions, you place exactly N cats — one per row, one per column and one per region — and no two cats may touch, not even diagonally. Every puzzle has exactly one solution that can be found by pure logic.'],
-  ['How do I play Meowdoku?', 'Tap a cell to place a cat. If the spot is wrong you lose one of your 3 hearts. Use ✕ marks (right-click or Mark mode) to rule out cells, and work from the smallest regions first. Place all N cats correctly to clear the level.'],
+  ['How do I play Meowdoku?', 'Click a cell once to mark it with a ✕ while you are thinking, and double-click to place a cat. Click a placed cat to remove it. Cats that break a rule get a red prohibition sign until the clash is fixed. There are no hearts on the web version — take your time and work from the smallest regions first. (The original mobile app does use a 3-heart system.) Place all N cats with no clashes to clear the level.'],
   ['Is Meowdoku free to play?', 'Yes. All 60 levels on this site are free, with no sign-up and no downloads. Your progress is saved in your browser.'],
   ['What sizes are the puzzles?', 'Levels 1–20 are 5×5 (Easy), 21–40 are 6×6 (Medium), 41–55 are 7×7 (Hard) and 56–60 are 8×8 (Expert).'],
   ['Is this the official Meowdoku site?', 'No. This is a fan-made site and is not affiliated with Oakever Games, the developer of the original Meowdoku mobile game.'],
@@ -37,11 +37,13 @@ const jsonLd = [
   <h2>Controls &amp; Interface</h2>
   <div class="card">
     <ul>
-      <li><strong>Click / tap a cell</strong> — place or remove a cat. A wrong spot costs 1 of your 3 hearts.</li>
-      <li><strong>Right-click a cell</strong> — toggle a ✕ mark to rule a cell out.</li>
-      <li><strong>Cat mode / ✕ Mark mode button</strong> — on touch screens, switch what a tap does.</li>
-      <li><strong>Hint</strong> — reveals one correct cat (up to 3 per level). <strong>Undo</strong> — take back your last move. <strong>Restart</strong> — clear the board and restore your hearts.</li>
-      <li><strong>Hearts, counter and timer</strong> — the HUD shows your 3 hearts, how many cats you have placed, and your solving time.</li>
+      <li><strong>Click a cell once</strong> — toggle a small ✕ mark on cells you have ruled out. Click again to unmark.</li>
+      <li><strong>Double-click a cell</strong> — place a cat there. <strong>Click a placed cat</strong> to remove it.</li>
+      <li><strong>Right-click a cell</strong> — also toggles a ✕ mark, if you prefer marking that way.</li>
+      <li><strong>Red prohibition sign</strong> — if two cats clash (same row, column or region, or touching), both get a red sign until you fix the clash. There are no hearts and no game over on the web — experiment freely.</li>
+      <li><strong>Locked cats</strong> — early levels start with one cat already placed for you; it has a darker ring and cannot be removed.</li>
+      <li><strong>Hint</strong> — points you at one cell worth inspecting (up to 3 per level; it never places the cat for you). <strong>Undo</strong> — take back your last move. <strong>Restart</strong> — clear the board back to its starting cats. The <strong>?</strong> button reopens the rules any time.</li>
+      <li><strong>Counter</strong> — the capsule at the top shows how many of the level's cats you have placed. Your time is tracked quietly and announced when you solve the level — purr-fect!</li>
     </ul>
   </div>
 
@@ -57,7 +59,7 @@ const jsonLd = [
   <h2>Features</h2>
   <div class="grid cols2">
     <div class="card"><h3>60 verified levels</h3><p>From gentle 5×5 boards to 8×8 expert puzzles — each one machine-checked to have exactly one solution.</p></div>
-    <div class="card"><h3>3 hearts, 3 hints</h3><p>Wrong placements cost a heart, just like the original game — but hints and undo keep every level fair.</p></div>
+    <div class="card"><h3>No hearts, no pressure</h3><p>Unlike the mobile app's 3-heart system, the web version lets you experiment freely — clashing cats simply get a red prohibition sign, and hints and undo keep every level fair.</p></div>
     <div class="card"><h3>Saved progress</h3><p>Completed levels and unlocks are stored in your browser, so you can pick up where you left off.</p></div>
     <div class="card"><h3>Free, no sign-up</h3><p>Plays instantly in any modern browser, on phone or desktop. No downloads, no accounts.</p></div>
   </div>

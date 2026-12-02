@@ -12,12 +12,13 @@ const description = 'Learn how to play Meowdoku: the 4 rules, the interface, and
     <li><strong>One cat per colored region.</strong> Every region, whatever its shape, holds exactly one cat.</li>
     <li><strong>No touching.</strong> Two cats may never be adjacent — horizontally, vertically or diagonally. A placed cat blocks all 8 surrounding cells.</li>
   </ol>
-  <p>Place all N cats on an N×N board while obeying all four rules and you win. You have 3 hearts: placing a cat in a wrong cell costs one heart. Every puzzle has exactly one solution, so logic — never luck — gets you there.</p>
+  <p>Place all N cats on an N×N board while obeying all four rules and you win. There are no hearts and no game over in the web version — a cat that clashes with another simply wears a red prohibition sign until you fix the clash. (The original mobile app does limit you to 3 hearts.) Every puzzle has exactly one solution, so logic — never luck — gets you there.</p>
   <h2>Controls</h2>
   <ul>
-    <li>Click or tap a cell to place/remove a cat.</li>
-    <li>Right-click a cell, or switch to ✕ Mark mode, to mark cells you have ruled out.</li>
-    <li>Hint reveals one correct cat (3 per level); Undo takes back a move; Restart resets the board and your hearts.</li>
+    <li>Click a cell once to toggle a ✕ mark on cells you have ruled out; click again to unmark. Right-click does the same.</li>
+    <li>Double-click a cell to place a cat. Click a placed cat to remove it.</li>
+    <li>Early levels start with one locked cat already placed — it has a darker ring and cannot be removed.</li>
+    <li>Hint points you to one cell worth inspecting (3 per level — it never places the cat for you); Undo takes back a move; Restart resets the board to its starting cats. The ? button reopens these rules at any time.</li>
   </ul>
   <h2>Worked strategy</h2>
   <h3>1. Start with the smallest regions</h3>

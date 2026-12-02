@@ -157,7 +157,10 @@ for (let i = 0; i < plan.length; i++) {
   const sols = findSolutions(n, regions, 2);
   if (sols.length !== 1) throw new Error(`Level ${i + 1} verification failed: ${sols.length} solutions`);
   if (sols[0].some((c, r) => c !== solution[r][1])) throw new Error(`Level ${i + 1}: solver solution != stored solution`);
-  levels.push({ level: i + 1, size: n, regions, solution });
+  // Levels 1-20 get exactly 1 given (locked) cat taken from the solution;
+  // a given from the unique solution can never create a second solution.
+  const given = i < 20 ? [solution[Math.floor(Math.random() * solution.length)]] : [];
+  levels.push({ level: i + 1, size: n, regions, solution, given });
   console.log(`Level ${i + 1} (${n}x${n}) OK — unique solution verified`);
 }
 const out = new URL('../src/data/levels.json', import.meta.url).pathname;
