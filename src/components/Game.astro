@@ -65,7 +65,7 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
 </div>
 <script type="application/json" id={dataId} set:html={JSON.stringify(levels)} />
 <style is:global>
-  .md-game{max-width:740px;margin:0 auto;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  .md-game{max-width:740px;margin:0 auto;scroll-margin-top:84px;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
   .md-head{text-align:center;margin:6px 0 14px}
   .md-title{font-size:2.35rem;font-weight:900;margin:0;line-height:1.15}
   .md-diff{margin:3px 0 0;text-transform:uppercase;letter-spacing:.14em;font-size:.82rem;font-weight:800;color:var(--muted,#6f6a66)}
@@ -175,7 +175,7 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
       winModal.hidden=true;
     }
     function scrollToBoard(){
-      if(card&&card.scrollIntoView)card.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'});
+      if(card&&card.scrollIntoView)card.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});
     }
     function conflicts(){
       var L=S.L, bad=new Set();
