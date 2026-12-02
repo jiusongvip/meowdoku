@@ -12,9 +12,9 @@ const canonical = SITE_URL + path;
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
 <link rel="shortcut icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:title" content={title} />
@@ -42,8 +42,8 @@ const canonical = SITE_URL + path;
   header.site{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--border);z-index:50}
   header.site .wrap{display:flex;align-items:center;gap:18px;padding-top:10px;padding-bottom:10px}
   .logo{display:inline-flex;align-items:center;gap:9px;font-weight:900;font-size:1.25rem;color:var(--ink);text-decoration:none}
-  .logo-cat{display:inline-flex;width:38px;height:38px;flex:none;background:#f9efdb;border:1px solid var(--border);border-radius:10px;padding:3px}
-  .logo-cat svg{width:100%;height:100%}
+  .logo-cat{display:inline-flex;width:38px;height:38px;flex:none;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .logo-cat img{width:100%;height:100%}
   nav.main{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}
   nav.main a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
   nav.main a:hover{color:var(--accent)}
@@ -56,7 +56,7 @@ const canonical = SITE_URL + path;
   .band-inner{max-width:860px;margin:0 auto;padding:28px 16px 36px}
   footer.site{background:#241a15;color:#cbb9a4;margin-top:0;padding:36px 0 42px;font-size:.92rem}
   footer.site .foot-logo{display:inline-flex;align-items:center;gap:9px;font-weight:900;font-size:1.2rem;color:#f3e7d7;text-decoration:none;margin-bottom:16px}
-  footer.site .foot-logo .logo-cat{background:#f9efdb}
+  footer.site .foot-logo .logo-cat{border-color:#57453a}
   footer.site .foot-groups{display:flex;gap:48px;flex-wrap:wrap;margin-bottom:18px}
   footer.site .foot-groups h2{margin:0 0 8px;font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;color:#e3d0b4;font-weight:900}
   footer.site .foot-groups nav{display:flex;flex-direction:column;gap:6px}

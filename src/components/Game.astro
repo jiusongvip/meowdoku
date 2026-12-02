@@ -73,8 +73,8 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
   .md-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
   .md-counter{display:inline-flex;align-items:center;gap:8px;background:#fdf6ec;border:2px solid #f3e3cb;border-radius:999px;padding:5px 16px 5px 9px;font-weight:900;font-size:1.18rem;min-height:44px}
   .md-counter [data-md="counter"]{color:#22784a}
-  .md-counter-cat{display:inline-flex;width:30px;height:30px}
-  .md-counter-cat svg{width:100%;height:100%}
+  .md-counter-cat{display:inline-flex;width:30px;height:30px;border-radius:50%;overflow:hidden}
+  .md-counter-cat img{width:100%;height:100%}
   .md-tools{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .md-iconbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #f0e6d8;box-shadow:0 3px 8px rgba(90,70,40,.10);color:#5b5248;cursor:pointer;text-decoration:none;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease}
   .md-iconbtn:hover{border-color:#e0c193;transform:translateY(-1px);box-shadow:0 5px 12px rgba(90,70,40,.14)}
@@ -109,8 +109,8 @@ const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
   .md-confetti svg{display:block}
   .md-modal-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .md-winmodal{text-align:center}
-  .md-win-cat{width:110px;height:110px;margin:0 auto 6px}
-  .md-win-cat svg{width:100%;height:100%}
+  .md-win-cat{width:110px;height:110px;margin:0 auto 6px;border-radius:24px;overflow:hidden}
+  .md-win-cat img{width:100%;height:100%}
   .md-winmodal p{font-size:1.08rem;font-weight:700;color:#5f5342;margin:0 0 18px}
   .md-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:18px}
   .md-picker button{padding:10px 0;min-height:44px;border-radius:10px;border:2px solid var(--border,#f0ddd0);background:#fff;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .12s ease,border-color .12s ease,background .12s ease}
