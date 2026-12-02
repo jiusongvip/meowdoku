@@ -1,0 +1,67 @@
+---
+import { SITE_URL, SITE_NAME } from '../config.mjs';
+const { title, description, path = '/', jsonLd = null } = Astro.props;
+const canonical = SITE_URL + path;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+<style is:global>
+  :root{--ink:#33302e;--muted:#6f6a66;--bg:#fff9f2;--card:#ffffff;--accent:#e86a92;--accent2:#7c5cbf;--border:#f0ddd0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:var(--accent2)}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px}
+  header.site{position:sticky;top:0;background:rgba(255,249,242,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);z-index:50}
+  header.site .wrap{display:flex;align-items:center;gap:18px;padding-top:10px;padding-bottom:10px}
+  .logo{font-weight:800;font-size:1.25rem;color:var(--ink);text-decoration:none}
+  nav.main{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}
+  nav.main a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
+  nav.main a:hover{color:var(--accent)}
+  footer.site{border-top:1px solid var(--border);margin-top:48px;padding:24px 0 40px;color:var(--muted);font-size:.9rem}
+  footer.site nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+  h1{font-size:1.9rem;line-height:1.25;margin:.4em 0}
+  h2{font-size:1.45rem;margin:1.4em 0 .5em}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+  .grid{display:grid;gap:14px}
+  @media(min-width:640px){.grid.cols3{grid-template-columns:repeat(3,1fr)}.grid.cols2{grid-template-columns:repeat(2,1fr)}}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 22px;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none}
+  .btn.secondary{background:#fff;color:var(--ink);border:2px solid var(--border)}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="/">🐱 Meowdoku</a>
+  <nav class="main">
+    <a href="/play">Play</a>
+    <a href="/levels">Levels</a>
+    <a href="/how-to-play">How to Play</a>
+    <a href="/tips">Tips</a>
+  </nav>
+</div></header>
+<main class="wrap"><slot /></main>
+<footer class="site"><div class="wrap">
+  <nav>
+    <a href="/play">Play</a><a href="/levels">Levels</a><a href="/how-to-play">How to Play</a><a href="/tips">Tips</a>
+    <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+  </nav>
+  <p>Meowdoku is a fan-made puzzle game. It is not affiliated with Oakever Games.</p>
+  <p>by ouou</p>
+</div></footer>
+</body>
+</html>

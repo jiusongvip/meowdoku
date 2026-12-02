@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import Game from '../../components/Game.astro';
+import levels from '../../data/levels.json';
+
+export function getStaticPaths() {
+  return levels.map((l) => ({ params: { n: String(l.level) }, props: { level: l } }));
+}
+const { level } = Astro.props;
+const diff = level.size <= 5 ? 'Easy' : level.size === 6 ? 'Medium' : level.size === 7 ? 'Hard' : 'Expert';
+const tipsBySize = {
+  5: 'On a 5×5 board, start with the smallest region — it often has only one or two candidate cells. Once its cat is placed, its row, column and all neighboring cells are ruled out, which usually cracks the next region open.',
+  6: 'On a 6×6 board, look for regions whose remaining cells all lie in a single row or column (a line lock). That line cannot hold any other region\'s cat, so you can clear the rest of the line with ✕ marks.',
+  7: 'On a 7×7 board, work the edges first: corner and border regions have fewer neighbors, so their cats are easier to pin down. Keep your ✕ marks tidy — the no-touch rule eliminates more cells than any other constraint.',
+  8: 'On an 8×8 board, patience wins. Chain deductions region by region, and whenever two regions compete for the same two rows, treat them as a locked pair and clear those rows for every other region.',
+};
+const title = `Meowdoku Level ${level.level} — ${level.size}×${level.size} ${diff} Puzzle | Meowdoku`;
+const description = `Play Meowdoku Level ${level.level}: a ${level.size}×${level.size} ${diff} cat logic puzzle. Place one cat per row, column and region — no two cats touching. One unique solution.`;
+---
+<Base title={title} description={description} path={`/level/${level.level}`}>
+  <h1>Meowdoku Level {level.level}</h1>
+  <p>A {level.size}×{level.size} {diff} puzzle. Place {level.size} cats — one per row, column and colored region — with no two cats touching, not even diagonally. You have 3 hearts and 3 hints.</p>
+  <Game level={level} />
+  <p style="text-align:center">
+    {level.level > 1 && <a class="btn secondary" href={`/level/${level.level - 1}`}>← Level {level.level - 1}</a>}
+    {' '}<a class="btn secondary" href="/levels">All levels</a>{' '}
+    {level.level < 60 && <a class="btn secondary" href={`/level/${level.level + 1}`}>Level {level.level + 1} →</a>}
+  </p>
+  <h2>About Level {level.level}</h2>
+  <p>Level {level.level} is a {level.size}×{level.size} {diff} Meowdoku puzzle with {level.size} colored regions. Like every level on this site, it was generated and then checked by a solver to guarantee exactly one solution, reachable by logic alone — you never need to guess.</p>
+  <h2>Solving tip for {level.size}×{level.size} boards</h2>
+  <p>{tipsBySize[level.size]}</p>
+  <p>More help: read <a href="/how-to-play">how to play</a> or the full <a href="/tips">strategy tips</a>.</p>
+</Base>

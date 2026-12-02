@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+const title = 'How to Play Meowdoku — Rules & Worked Strategy | Meowdoku';
+const description = 'Learn how to play Meowdoku: the 4 rules, the interface, and a worked solving strategy — small regions first, line locks, and no-touch blocking.';
+---
+<Base title={title} description={description} path="/how-to-play">
+  <h1>How to Play Meowdoku</h1>
+  <h2>The 4 rules</h2>
+  <ol>
+    <li><strong>One cat per row.</strong> Every row of the board holds exactly one cat.</li>
+    <li><strong>One cat per column.</strong> Every column holds exactly one cat.</li>
+    <li><strong>One cat per colored region.</strong> Every region, whatever its shape, holds exactly one cat.</li>
+    <li><strong>No touching.</strong> Two cats may never be adjacent — horizontally, vertically or diagonally. A placed cat blocks all 8 surrounding cells.</li>
+  </ol>
+  <p>Place all N cats on an N×N board while obeying all four rules and you win. You have 3 hearts: placing a cat in a wrong cell costs one heart. Every puzzle has exactly one solution, so logic — never luck — gets you there.</p>
+  <h2>Controls</h2>
+  <ul>
+    <li>Click or tap a cell to place/remove a cat.</li>
+    <li>Right-click a cell, or switch to ✕ Mark mode, to mark cells you have ruled out.</li>
+    <li>Hint reveals one correct cat (3 per level); Undo takes back a move; Restart resets the board and your hearts.</li>
+  </ul>
+  <h2>Worked strategy</h2>
+  <h3>1. Start with the smallest regions</h3>
+  <p>A region with only 2–3 cells has very few candidate spots. Check each candidate against the no-touch rule and neighboring regions — often only one cell survives. Place that cat, then ✕ out its entire row, column, region and all 8 neighbors.</p>
+  <h3>2. Use line locks</h3>
+  <p>If every remaining cell of a region sits inside one row (or one column), that region's cat must be on that line — so no other region can use the rest of that line. Mark the whole rest of the line ✕. The mirror image also works: if a row's only possible cells all belong to one region, that region's cat is on that row.</p>
+  <h3>3. Let the no-touch rule do the work</h3>
+  <p>Blocking is the strongest tool in Meowdoku. Two candidate cells that touch each other can never both hold cats, and a candidate squeezed between two placed cats' blocked zones is often forced. After every placement, sweep the board and ✕ every cell the new cat blocks.</p>
+  <h3>4. Work in chains</h3>
+  <p>Each placement should unlock the next deduction. If you stall, re-scan for small regions and line locks before trying pairs: two regions confined to the same two rows lock those rows for everyone else.</p>
+  <p><a class="btn" href="/play">Play now →</a> <a class="btn secondary" href="/tips">More tips</a></p>
+</Base>

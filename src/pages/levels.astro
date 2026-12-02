@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import levels from '../data/levels.json';
+const title = 'Meowdoku Levels — All 60 Puzzles (5×5 to 8×8) | Meowdoku';
+const description = 'Browse all 60 Meowdoku levels: 20 Easy 5×5, 20 Medium 6×6, 15 Hard 7×7 and 5 Expert 8×8 puzzles. Every level has exactly one solution.';
+const groups = [
+  ['Easy — 5×5', levels.filter((l) => l.size === 5)],
+  ['Medium — 6×6', levels.filter((l) => l.size === 6)],
+  ['Hard — 7×7', levels.filter((l) => l.size === 7)],
+  ['Expert — 8×8', levels.filter((l) => l.size === 8)],
+];
+---
+<Base title={title} description={description} path="/levels">
+  <h1>Meowdoku Levels</h1>
+  <p>All 60 puzzles, grouped by board size and difficulty. Every level is verified to have exactly one solution. Click a level to play it.</p>
+  {groups.map(([name, ls]) => (
+    <h2>{name}</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px">
+      {ls.map((l) => (
+        <a class="card" style="text-decoration:none;color:inherit;text-align:center" href={`/level/${l.level}`}>
+          <strong>Level {l.level}</strong><br />{l.size}×{l.size}
+        </a>
+      ))}
+    </div>
+  ))}
+</Base>

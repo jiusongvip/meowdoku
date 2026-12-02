@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Game from '../components/Game.astro';
+import levels from '../data/levels.json';
+const title = 'Play Meowdoku — All 60 Levels | Meowdoku';
+const description = 'Play Meowdoku online for free. Pick any of the 60 levels — 5×5 Easy to 8×8 Expert — and place one cat per row, column and region without any cats touching.';
+---
+<Base title={title} description={description} path="/play">
+  <h1>Play Meowdoku</h1>
+  <p>Pick a level below. Completed levels are marked green; new levels unlock as you finish earlier ones. You can also open any level directly from the <a href="/levels">level library</a>.</p>
+  <Game level={levels[0]} picker={true} allLevels={levels} />
+  <script is:inline>
+    (function(){
+      var root=document.querySelector('[data-md-root]');
+      var dataEl=document.querySelector('script[type="application/json"][id^="md-data-"]');
+      var all=JSON.parse(dataEl.textContent);
+      function progress(){try{return JSON.parse(localStorage.getItem('meowdoku-progress')||'{}');}catch(e){return{};}}
+      var current=1;
+      function renderPicker(){
+        var pk=root.querySelector('[data-md="picker"]'); pk.innerHTML='';
+        var p=progress(); var unlocked=p.unlocked||1; var done=p.completed||[];
+        all.forEach(function(L){
+          var b=document.createElement('button'); b.type='button'; b.textContent=L.level;
+          b.title='Level '+L.level+' ('+L.size+'×'+L.size+')';
+          if(done.indexOf(L.level)>=0)b.classList.add('done');
+          if(L.level===current)b.classList.add('current');
+          if(L.level>unlocked&&done.indexOf(L.level)<0){b.classList.add('locked');}
+          b.onclick=function(){
+            if(L.level>unlocked&&done.indexOf(L.level)<0){alert('Finish level '+unlocked+' to unlock this one — or open it from the Levels page.');return;}
+            current=L.level; window.initMeowdoku(root, L); renderPicker();
+            window.scrollTo({top:0,behavior:'smooth'});
+          };
+          pk.appendChild(b);
+        });
+      }
+      // resume at first uncompleted unlocked level
+      var p=progress(); var done=p.completed||[];
+      var start=all.find(function(L){return done.indexOf(L.level)<0;})||all[0];
+      current=start.level;
+      window.initMeowdoku(root, start);
+      renderPicker();
+    })();
+  </script>
+  <h2>How it works</h2>
+  <p>Place exactly one cat in every row, column and colored region. Cats cannot touch, even diagonally. A wrong placement costs one of your 3 hearts. Stuck? Use a hint (3 per level) or read the <a href="/tips">strategy tips</a>.</p>
+</Base>

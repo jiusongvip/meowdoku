@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+const title = 'Meowdoku Tips — Strategy Guide to Solve Every Level | Meowdoku';
+const description = 'Meowdoku strategy tips: small regions first, line locks, no-touch blocking, locked pairs and edge play — solve every 5×5 to 8×8 puzzle by logic.';
+const tips = [
+  ['Start small', 'Always open with the smallest regions. Fewer cells means fewer candidates, and a forced first cat cascades through its row, column and neighborhood.'],
+  ['Mark everything', 'Use ✕ marks generously. Every placed cat rules out its row, column, region and 8 neighbors — marking them immediately keeps later deductions visible instead of in your head.'],
+  ['Hunt line locks', 'When a region\'s open cells all share one row or column, clear the rest of that line. Line locks are the most common mid-game breakthrough.'],
+  ['Respect the no-touch rule', 'Diagonal adjacency is the rule players forget. Two otherwise-perfect candidates that touch diagonally cannot both be cats.'],
+  ['Find locked pairs', 'If two regions can only live in the same two rows, no other region may place a cat in those rows. The same trick works for columns.'],
+  ['Play the edges', 'Border and corner cells have fewer neighbors, so edge regions are more constrained. On 7×7 and 8×8 boards, solving the frame first shrinks the middle fast.'],
+  ['Never guess', 'Every level here has exactly one solution reachable by logic. If you feel forced to guess, a deduction is hiding — re-scan small regions and line locks.'],
+  ['Spend hints wisely', 'Hints reveal a guaranteed-correct cat. Save them for when two regions are fully entangled; one revealed cat usually untangles both.'],
+];
+---
+<Base title={title} description={description} path="/tips">
+  <h1>Meowdoku Tips &amp; Strategy</h1>
+  <p>Eight habits that solve every Meowdoku level, from your first 5×5 to the 8×8 experts.</p>
+  {tips.map(([h, p], i) => (<div class="card" style="margin-bottom:12px"><h2 style="margin-top:0">{i + 1}. {h}</h2><p>{p}</p></div>))}
+  <p><a class="btn" href="/play">Put the tips to work →</a></p>
+</Base>

@@ -1,0 +1,192 @@
+---
+// Reusable Meowdoku game board. Props: level = {level,size,regions,solution}
+// If `picker` is true, also expects `allLevels` and renders a level picker.
+const { level, picker = false, allLevels = null } = Astro.props;
+const dataId = 'md-data-' + level.level + (picker ? '-picker' : '');
+---
+<div class="md-game" data-md-root>
+  <div class="md-hud">
+    <div class="md-hud-row">
+      <strong data-md="title">Level {level.level}</strong>
+      <span data-md="diff"></span>
+      <span data-md="counter">🐱 0/{level.size}</span>
+      <span data-md="hearts" aria-label="hearts">❤️❤️❤️</span>
+      <span data-md="timer">⏱ 0:00</span>
+    </div>
+    <div class="md-hud-row">
+      <button type="button" class="md-btn md-mode" data-md="mode">🐱 Cat mode</button>
+      <button type="button" class="md-btn" data-md="hint">💡 Hint (<span data-md="hints">3</span>)</button>
+      <button type="button" class="md-btn" data-md="undo">↩ Undo</button>
+      <button type="button" class="md-btn" data-md="restart">↻ Restart</button>
+    </div>
+  </div>
+  <div class="md-board" data-md="board" role="grid" aria-label="Meowdoku board"></div>
+  <p class="md-msg" data-md="msg">Tap a cell to place a cat. Right-click (or Mark mode) places a ✕.</p>
+  <div class="md-win" data-md="win" hidden>
+    <p data-md="wintext">🎉 You did it!</p>
+    <a class="btn" data-md="next" href="#">Next Level →</a>
+  </div>
+  {picker && <div class="md-picker" data-md="picker"></div>}
+</div>
+<script type="application/json" id={dataId} set:html={JSON.stringify(picker ? allLevels : level)} />
+<style>
+  .md-game{max-width:520px;margin:0 auto}
+  .md-hud{margin-bottom:10px}
+  .md-hud-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:1rem}
+  .md-hud-row [data-md="counter"]{margin-left:auto;font-weight:700}
+  .md-btn{background:#fff;border:2px solid var(--border,#f0ddd0);border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer;font-size:.92rem}
+  .md-btn.active{background:#ffe5ec;border-color:#e86a92}
+  .md-board{display:grid;gap:0;border:3px solid #33302e;border-radius:10px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .md-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(1.1rem,6vw,1.8rem);cursor:pointer;border-right:1px solid rgba(51,48,46,.25);border-bottom:1px solid rgba(51,48,46,.25);min-height:44px}
+  .md-cell.br{border-right:3px solid #33302e}
+  .md-cell.bb{border-bottom:3px solid #33302e}
+  .md-cell.mark{color:#8a837e;font-size:clamp(.9rem,4vw,1.3rem)}
+  .md-cell.conflict{background:#ff5a5a !important;color:#fff}
+  .md-cell.shake{animation:mdshake .35s}
+  @keyframes mdshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .md-msg{text-align:center;color:var(--muted,#6f6a66);min-height:1.6em}
+  .md-win{text-align:center;font-size:1.2rem;font-weight:700}
+  .md-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:16px}
+  .md-picker button{padding:10px 0;border-radius:10px;border:2px solid var(--border,#f0ddd0);background:#fff;font-weight:700;cursor:pointer}
+  .md-picker button.done{background:#d8f3dc}
+  .md-picker button.locked{opacity:.4;cursor:not-allowed}
+  .md-picker button.current{border-color:#e86a92;background:#ffe5ec}
+</style>
+<script is:inline>
+(function(){
+  var PALETTE=['#ffd6e0','#ffe5b4','#fff3b0','#d8f3dc','#bde0fe','#e7c6ff','#ffc8dd','#b8f1f1','#fde2b8','#d0f4de'];
+  function diffName(size){return size<=5?'Easy':size===6?'Medium':size===7?'Hard':'Expert';}
+  function loadProgress(){try{return JSON.parse(localStorage.getItem('meowdoku-progress')||'{}');}catch(e){return{};}}
+  function saveProgress(p){try{localStorage.setItem('meowdoku-progress',JSON.stringify(p));}catch(e){}}
+
+  window.initMeowdoku=function(root, L){
+    var n=L.size, solSet=new Set(L.solution.map(function(p){return p[0]+','+p[1];}));
+    var cats=new Set(), marks=new Set(), history=[];
+    var hearts=3, hintsLeft=3, mode='cat', seconds=0, timer=null, over=false, hinted=new Set();
+    var board=root.querySelector('[data-md="board"]');
+    var msg=root.querySelector('[data-md="msg"]');
+    var counter=root.querySelector('[data-md="counter"]');
+    var heartsEl=root.querySelector('[data-md="hearts"]');
+    var timerEl=root.querySelector('[data-md="timer"]');
+    var winEl=root.querySelector('[data-md="win"]');
+    root.querySelector('[data-md="title"]').textContent='Level '+L.level;
+    root.querySelector('[data-md="diff"]').textContent=n+'×'+n+' · '+diffName(n);
+    root.querySelector('[data-md="hints"]').textContent=hintsLeft;
+    var nextBtn=root.querySelector('[data-md="next"]');
+    if(nextBtn){ if(L.level<60){nextBtn.href='/level/'+(L.level+1); nextBtn.style.display='';} else {nextBtn.style.display='none';} }
+    winEl.hidden=true;
+
+    function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+    function startTimer(){stopTimer(); timer=setInterval(function(){seconds++; timerEl.textContent='⏱ '+fmt(seconds);},1000);}
+    function stopTimer(){if(timer){clearInterval(timer); timer=null;}}
+    function conflicts(){
+      var bad=new Set(); var arr=[...cats].map(function(k){return k.split(',').map(Number);});
+      for(var i=0;i<arr.length;i++)for(var j=i+1;j<arr.length;j++){
+        var a=arr[i],b=arr[j];
+        if(a[0]===b[0]||a[1]===b[1]||L.regions[a[0]][a[1]]===L.regions[b[0]][b[1]]||(Math.abs(a[0]-b[0])<=1&&Math.abs(a[1]-b[1])<=1)){bad.add(a.join(','));bad.add(b.join(','));}
+      }
+      return bad;
+    }
+    function render(){
+      var bad=conflicts();
+      board.innerHTML=''; board.style.gridTemplateColumns='repeat('+n+',1fr)';
+      for(var r=0;r<n;r++)for(var c=0;c<n;c++){
+        var d=document.createElement('div'); d.className='md-cell'; d.setAttribute('role','gridcell');
+        d.style.background=PALETTE[L.regions[r][c]%PALETTE.length];
+        if(c<n-1&&L.regions[r][c]!==L.regions[r][c+1])d.classList.add('br');
+        if(r<n-1&&L.regions[r][c]!==L.regions[r+1][c])d.classList.add('bb');
+        var k=r+','+c;
+        if(cats.has(k)){d.textContent='🐱'; if(bad.has(k))d.classList.add('conflict');}
+        else if(marks.has(k)){d.textContent='✕'; d.classList.add('mark');}
+        d.dataset.r=r; d.dataset.c=c;
+        board.appendChild(d);
+      }
+      counter.textContent='🐱 '+cats.size+'/'+n;
+      heartsEl.textContent='❤️'.repeat(hearts)+'🖤'.repeat(3-hearts);
+    }
+    function checkWin(){
+      if(cats.size===n){
+        over=true; stopTimer();
+        msg.textContent='';
+        root.querySelector('[data-md="wintext"]').textContent='🎉 Level '+L.level+' complete in '+fmt(seconds)+'!';
+        winEl.hidden=false;
+        var p=loadProgress(); p.completed=p.completed||[];
+        if(p.completed.indexOf(L.level)<0)p.completed.push(L.level);
+        p.unlocked=Math.max(p.unlocked||1, Math.min(60, L.level+1));
+        saveProgress(p);
+        var pk=root.querySelector('[data-md="picker"]'); if(pk)renderPicker(pk);
+      }
+    }
+    function loseHeart(cellEl){
+      hearts--; render();
+      if(cellEl){cellEl.classList.add('shake');}
+      if(hearts<=0){over=true; stopTimer(); msg.textContent='💔 Out of hearts! Tap Restart to try again.';}
+      else msg.textContent='😿 That spot is wrong — you lost a heart ('+hearts+' left).';
+    }
+    function placeCat(r,c,cellEl,isHint){
+      var k=r+','+c;
+      if(!solSet.has(k)&&!isHint){ loseHeart(cellEl); return; }
+      cats.add(k); marks.delete(k); history.push({type:'cat',k:k});
+      render(); checkWin();
+    }
+    board.onclick=function(e){
+      var cell=e.target.closest('.md-cell'); if(!cell||over)return;
+      var r=+cell.dataset.r, c=+cell.dataset.c, k=r+','+c;
+      if(mode==='mark'){
+        if(cats.has(k))return;
+        if(marks.has(k)){marks.delete(k); history.push({type:'unmark',k:k});} else {marks.add(k); history.push({type:'mark',k:k});}
+        render(); return;
+      }
+      if(cats.has(k)){cats.delete(k); history.push({type:'uncat',k:k}); render(); return;}
+      placeCat(r,c,cell,false);
+    };
+    board.oncontextmenu=function(e){
+      e.preventDefault(); if(over)return;
+      var cell=e.target.closest('.md-cell'); if(!cell)return;
+      var r=+cell.dataset.r, c=+cell.dataset.c, k=r+','+c;
+      if(cats.has(k))return;
+      if(marks.has(k)){marks.delete(k); history.push({type:'unmark',k:k});} else {marks.add(k); history.push({type:'mark',k:k});}
+      render();
+    };
+    var modeBtn=root.querySelector('[data-md="mode"]');
+    function setMode(m){mode=m; modeBtn.textContent=m==='cat'?'🐱 Cat mode':'✕ Mark mode'; modeBtn.classList.toggle('active',m==='mark');}
+    modeBtn.onclick=function(){setMode(mode==='cat'?'mark':'cat');};
+    root.querySelector('[data-md="hint"]').onclick=function(){
+      if(over||hintsLeft<=0)return;
+      var missing=L.solution.filter(function(p){return !cats.has(p[0]+','+p[1]);});
+      if(!missing.length)return;
+      var p=missing[Math.floor(Math.random()*missing.length)];
+      hintsLeft--; root.querySelector('[data-md="hints"]').textContent=hintsLeft;
+      cats.add(p[0]+','+p[1]); marks.delete(p[0]+','+p[1]); history.push({type:'cat',k:p[0]+','+p[1]});
+      msg.textContent='💡 A cat was hiding there!'; render(); checkWin();
+    };
+    root.querySelector('[data-md="undo"]').onclick=function(){
+      if(over)return; var h=history.pop(); if(!h)return;
+      if(h.type==='cat')cats.delete(h.k); else if(h.type==='uncat')cats.add(h.k);
+      else if(h.type==='mark')marks.delete(h.k); else if(h.type==='unmark')marks.add(h.k);
+      render();
+    };
+    root.querySelector('[data-md="restart"]').onclick=function(){
+      cats.clear(); marks.clear(); history=[]; hearts=3; hintsLeft=3; seconds=0; over=false;
+      root.querySelector('[data-md="hints"]').textContent=hintsLeft;
+      timerEl.textContent='⏱ 0:00'; winEl.hidden=true;
+      msg.textContent='Fresh start! Tap a cell to place a cat.'; render(); startTimer();
+    };
+    render(); startTimer();
+  };
+
+  function renderPicker(pk){
+    // filled by /play page script
+  }
+  window.__mdRenderPicker=renderPicker;
+
+  // Auto-init single-level games: root followed by a JSON script tag whose id starts with md-data-
+  document.querySelectorAll('[data-md-root]').forEach(function(root){
+    var s=root.parentElement.querySelector('script[type="application/json"][id^="md-data-"]');
+    if(!s)return;
+    var data=JSON.parse(s.textContent);
+    if(Array.isArray(data)){ /* picker mode handled by page script */ return; }
+    window.initMeowdoku(root, data);
+  });
+})();
+</script>
